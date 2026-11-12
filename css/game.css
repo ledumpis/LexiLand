@@ -337,6 +337,21 @@ button.un-slot { cursor: pointer; }
 /* ---------- 11. Multiple Choice ---------- */
 .mc-arena { max-width: 680px; }
 .mc-question-card .g-eyebrow { margin-bottom: 14px; }
+.mc-question-card.is-quiz { text-align: left; }
+.mc-qid { margin-left: 10px; letter-spacing: .04em; color: var(--ink-3); font-weight: 700; }
+.mc-stem {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(1.08rem, 2.8vw, 1.38rem); line-height: 1.45; text-align: left;
+}
+.mc-stem-vi { margin-top: 10px; color: var(--ink-2); font-size: .98rem; line-height: 1.45; }
+.mc-translate { margin-top: 12px; }
+.mc-table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: .86rem; }
+.mc-table caption { caption-side: top; text-align: left; font-weight: 700; margin-bottom: 6px; color: var(--ink-2); }
+.mc-table th, .mc-table td { border: 1px solid var(--line-2); padding: 6px 8px; text-align: left; }
+.mc-table th { background: var(--paper); }
+.g-feedback-text .mc-fb-vi,
+.g-feedback-text .mc-explain { display: block; margin-top: 6px; }
+.g-feedback-text .mc-explain strong { display: inline; }
 
 /* ---------- 12. Spelling ---------- */
 .sp-arena { max-width: 600px; }

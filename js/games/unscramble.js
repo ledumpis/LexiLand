@@ -299,8 +299,8 @@ EGL_Engine.register({
       this.foot.innerHTML = `
         <div class="g-feedback is-ok">${icons.check}
           <div class="g-feedback-text"><strong>${esc(tt('unscramble.feedback.correctTitle'))}</strong><span>${tt('unscramble.feedback.detail', { word: esc(s.cur.word), meaning: esc(s.cur.meaning) })}</span></div>
+          <button class="btn btn-primary" type="button" id="btn-u-next">${esc(tt('unscramble.btn.continue'))} ${icons.arrow}</button>
         </div>`;
-      this.later(() => this.advance(), 1000);
     } else {
       this.foot.innerHTML = `
         <div class="g-feedback is-bad">${icons.cross}
@@ -308,10 +308,10 @@ EGL_Engine.register({
           <button class="icon-btn" type="button" data-speak="${esc(s.cur.word)}" aria-label="${esc(tt('unscramble.pronounce', { word: s.cur.word }))}">${icons.speak}</button>
           <button class="btn btn-primary" type="button" id="btn-u-next">${esc(tt('unscramble.btn.continue'))} ${icons.arrow}</button>
         </div>`;
-      const nextBtn = this.foot.querySelector('#btn-u-next');
-      nextBtn.onclick = () => this.advance();
-      this.later(() => nextBtn.focus(), 80);
     }
+    const nextBtn = this.foot.querySelector('#btn-u-next');
+    nextBtn.onclick = () => this.advance();
+    this.later(() => nextBtn.focus(), 80);
   },
 
   next() {

@@ -17,6 +17,7 @@ EGL_Engine.register({
     this.retry = (typeof EGL_Retry !== 'undefined') ? EGL_Retry.create({ gap: 4, maxRetries: 2 }) : null;
     this.retryEntry = null;
     this.isRetry = false;
+    this.showVi = false;
     // Phase 2E-1: re-render chrome on language change without resetting progress.
     // NOTE: render(true) reshuffles options; on a retry question the word stays
     // the same (isRetry/retryEntry preserved), so no progress is lost.
@@ -82,6 +83,19 @@ EGL_Engine.register({
     this.renderQuestion(cur, preserveAnswer);
   },
 
+  isQuizItem(cur) {
+    return !!(cur && (cur.kind === 'quiz' || (Array.isArray(cur.options) && cur.options.length)));
+  },
+
+  renderQuizTable(table) {
+    if (!table || !Array.isArray(table.headers)) return '';
+    const esc = EGL_Utils.escapeHtml;
+    const cap = table.caption ? `<caption>${esc(table.caption)}</caption>` : '';
+    const head = `<tr>${table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
+    const body = (table.rows || []).map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+    return `<table class="mc-table">${cap}<thead>${head}</thead><tbody>${body}</tbody></table>`;
+  },
+
   // Single question render shared by new words and retries.
   // Options are always reshuffled, so retry answers move positions.
   renderQuestion(cur, preserveAnswer) {
@@ -90,29 +104,47 @@ EGL_Engine.register({
     const icons = EGL_Utils.icons;
     const i18n = (typeof EGL_I18n !== 'undefined') ? EGL_I18n : null;
     const tt = (k, p) => i18n ? i18n.t(k, p) : k;
-    const opts = EGL_Utils.shuffle([cur, ...this.engine.getDistractors(cur, 3)]);
-    // If re-rendering due to language change after answer, keep answered state
+    const quiz = this.isQuizItem(cur);
     if (!preserveAnswer) {
       this.answered = false;
       this.advanced = false;
+      this.showVi = false;
     }
     this.engine.setProgress(this.idx, total, `${this.idx + 1} / ${total}`);
 
-    // Preserve vocabulary content; only chrome is translated
+    let opts;
+    if (quiz) {
+      opts = EGL_Utils.shuffle((cur.options || []).map(o => Object.assign({}, o)));
+    } else {
+      opts = EGL_Utils.shuffle([cur, ...this.engine.getDistractors(cur, 3)]);
+    }
+
+    const stem = quiz ? (cur.questionEn || '') : cur.word;
+    const qid = quiz && cur.originalId ? `<span class="mc-qid">${esc(cur.originalId)}</span>` : '';
+    const tableHtml = quiz ? this.renderQuizTable(cur.table) : '';
+    const translateBtn = quiz && cur.questionVi
+      ? `<button class="btn btn-ghost btn-sm mc-translate" type="button" id="btn-mc-translate">${esc(tt('multipleChoice.btn.translate'))}</button>`
+      : '';
+    const viBlock = quiz && cur.questionVi
+      ? `<div class="mc-stem-vi" id="mc-stem-vi" hidden>${esc(cur.questionVi)}</div>`
+      : '';
+
     this.container.innerHTML = `
       <div class="g-arena mc-arena g-anim">
-        <div class="g-card mc-question-card">
-          <span class="g-eyebrow">${esc(tt('multipleChoice.eyebrow'))}</span>
-          <div class="g-word mc-target-word">${esc(cur.word)}</div>
-          <div class="g-phonetic mc-phonetic-text">${esc(cur.phonetic || '')}</div>
-          <button class="icon-btn g-speak" type="button" data-speak="${esc(cur.word)}" aria-label="${esc(tt('multipleChoice.pronounce', { word: cur.word }))}">${icons.speak}</button>
+        <div class="g-card mc-question-card ${quiz ? 'is-quiz' : ''}">
+          <span class="g-eyebrow">${esc(tt(quiz ? 'multipleChoice.quizEyebrow' : 'multipleChoice.eyebrow'))}${qid}</span>
+          ${quiz
+            ? `<div class="mc-stem">${esc(stem)}</div>${tableHtml}${viBlock}${translateBtn}`
+            : `<div class="g-word mc-target-word">${esc(cur.word)}</div>
+               <div class="g-phonetic mc-phonetic-text">${esc(cur.phonetic || '')}</div>
+               <button class="icon-btn g-speak" type="button" data-speak="${esc(cur.word)}" aria-label="${esc(tt('multipleChoice.pronounce', { word: cur.word }))}">${icons.speak}</button>`}
         </div>
 
         <div class="mc-choice-grid">
           ${opts.map((o, i) => `
             <button class="btn-choice" type="button" data-i="${i}">
-              <span class="choice-num">${i + 1}</span>
-              <span class="choice-text">${esc(o.meaning)}</span>
+              <span class="choice-num">${quiz ? esc(o.key || String(i + 1)) : (i + 1)}</span>
+              <span class="choice-text">${esc(quiz ? o.text : o.meaning)}</span>
             </button>
           `).join('')}
         </div>
@@ -123,21 +155,31 @@ EGL_Engine.register({
 
     const btns = this.container.querySelectorAll('.btn-choice');
     const foot = this.container.querySelector('#mc-foot');
+    const trBtn = this.container.querySelector('#btn-mc-translate');
+    const viEl = this.container.querySelector('#mc-stem-vi');
+    if (trBtn && viEl) {
+      const syncVi = () => {
+        viEl.hidden = !this.showVi;
+        trBtn.textContent = tt(this.showVi ? 'multipleChoice.btn.hideTranslation' : 'multipleChoice.btn.translate');
+      };
+      syncVi();
+      trBtn.onclick = () => { this.showVi = !this.showVi; syncVi(); };
+    }
 
-    // If we re-rendered mid-question after language change and had already answered,
-    // we must not allow re-answering; just show the word and keep buttons disabled visually.
-    // Simplest safe path: allow fresh attempt (no answered state to restore) — but preserveAnswer is only
-    // used to keep chrome fresh; we still reset answered=false at top unless preserveAnswer true and caller sets it.
-    // For Phase 2E-1, preserveAnswer is not used to restore answered=true; next iteration handles it naturally.
     btns.forEach(btn => {
       btn.onclick = () => {
         if (this.answered) return;
         this.answered = true;
 
-        const isCorrect = (opts[Number(btn.dataset.i)].word === cur.word);
+        const picked = opts[Number(btn.dataset.i)];
+        const isCorrect = quiz
+          ? (picked && picked.key === cur.correct)
+          : (picked && picked.word === cur.word);
         btns.forEach((b, i) => {
           b.disabled = true;
-          if (opts[i].word === cur.word) b.classList.add('choice-correct');
+          const o = opts[i];
+          const right = quiz ? (o.key === cur.correct) : (o.word === cur.word);
+          if (right) b.classList.add('choice-correct');
           else if (b === btn) b.classList.add('choice-wrong');
           else b.classList.add('is-dim');
         });
@@ -146,7 +188,6 @@ EGL_Engine.register({
         this.feedback(foot, isCorrect, cur);
       };
     });
-    // Store opts for potential language-change re-render that shuffles — keep current opts stable via closure
     this._currentOpts = opts;
     this._currentCur = cur;
   },
@@ -188,24 +229,38 @@ EGL_Engine.register({
     const esc = EGL_Utils.escapeHtml;
     const i18n = (typeof EGL_I18n !== 'undefined') ? EGL_I18n : null;
     const tt = (k, p) => i18n ? i18n.t(k, p) : k;
-    const detail = tt('multipleChoice.feedback.detail', { word: esc(cur.word), meaning: esc(cur.meaning) });
+    const quiz = this.isQuizItem(cur);
+    const lang = i18n ? i18n.getLanguage() : 'vi';
+    let detail;
+    if (quiz) {
+      const opt = (cur.options || []).find(o => o.key === cur.correct);
+      const answerLine = tt('multipleChoice.feedback.correctAnswer', { key: esc(cur.correct || ''), text: esc(opt ? opt.text : (cur.meaning || '')) });
+      const viLine = cur.questionVi ? `<span class="mc-fb-vi">${esc(cur.questionVi)}</span>` : '';
+      const exp = lang === 'en' ? (cur.explanationEn || '') : (cur.explanationVi || cur.explanationEn || '');
+      const expLine = exp ? `<span class="mc-explain"><strong>${esc(tt('multipleChoice.feedback.explanation'))}</strong> ${esc(exp)}</span>` : '';
+      detail = `${answerLine}${viLine}${expLine}`;
+      const viEl = this.container.querySelector('#mc-stem-vi');
+      if (viEl) { viEl.hidden = false; this.showVi = true; }
+    } else {
+      detail = tt('multipleChoice.feedback.detail', { word: esc(cur.word), meaning: esc(cur.meaning) });
+    }
 
     if (isCorrect) {
       foot.innerHTML = `
         <div class="g-feedback is-ok">${icons.check}
           <div class="g-feedback-text"><strong>${esc(tt('multipleChoice.feedback.correctTitle'))}</strong><span>${detail}</span></div>
+          <button class="btn btn-primary" type="button" id="btn-mc-next">${esc(tt('multipleChoice.btn.continue'))} ${icons.arrow}</button>
         </div>`;
-      this.later(() => this.advance(), 900);
     } else {
       foot.innerHTML = `
         <div class="g-feedback is-bad">${icons.cross}
           <div class="g-feedback-text"><strong>${esc(tt('multipleChoice.feedback.wrongTitle'))}</strong><span>${detail}</span></div>
           <button class="btn btn-primary" type="button" id="btn-mc-next">${esc(tt('multipleChoice.btn.continue'))} ${icons.arrow}</button>
         </div>`;
-      const nextBtn = foot.querySelector('#btn-mc-next');
-      nextBtn.onclick = () => this.advance();
-      this.later(() => nextBtn.focus(), 80);
     }
+    const nextBtn = foot.querySelector('#btn-mc-next');
+    nextBtn.onclick = () => this.advance();
+    this.later(() => nextBtn.focus(), 80);
   },
 
   next() {

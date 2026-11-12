@@ -86,8 +86,18 @@ document.addEventListener('DOMContentLoaded', () => {
     selectedRandom = false;
   }
 
+  function currentScopeCourse() {
+    if (selectedRandom === 'micro' || EGL_Vocab.isMicroChapterId(selectedUnitId)) return 'microeconomics';
+    if (selectedRandom === true || selectedRandom === 'business' || EGL_Vocab.isBusinessUnitId(selectedUnitId)) return 'business';
+    return 'daily_life';
+  }
+
   function resolveGameWords() {
-    if (selectedRandom) {
+    if (selectedRandom === 'micro') {
+      const pick = EGL_Vocab.getRandomMicroChapterId();
+      const deck = pick ? EGL_Vocab.getDeck(pick) : null;
+      if (deck) return { words: deck.words, scopeLabel: deck.name, unitId: pick };
+    } else if (selectedRandom) {
       const pick = EGL_Vocab.getRandomBusinessUnitId();
       const deck = pick ? EGL_Vocab.getDeck(pick) : null;
       if (deck) return { words: deck.words, scopeLabel: deck.name, unitId: pick };
@@ -203,7 +213,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function startGameScoped(gameId, difficulty = 'normal') {
     const i18n = (typeof EGL_I18n !== 'undefined') ? EGL_I18n : null;
+    const tt = (k, p) => i18n ? i18n.t(k, p) : k;
+    const isMicro = currentScopeCourse() === 'microeconomics';
+    if (isMicro && gameId !== 'multiple-choice') {
+      EGL_Utils.toast(tt('multipleChoice.toast.onlyMc'));
+      return;
+    }
     const resolved = resolveGameWords();
+    if (isMicro && (!resolved.words || !resolved.words.length)) {
+      EGL_Utils.toast(tt('multipleChoice.toast.noVerified'));
+      return;
+    }
     if (!selectedRandom) EGL_Vocab.setActiveDeck(resolved.unitId);
     const flyNote = selectedRandom
       ? (i18n ? i18n.t('gameplay.playingWithRandom', { name: resolved.scopeLabel }) : `Random Unit → ${resolved.scopeLabel}`)
@@ -232,33 +252,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- Scope picker (Game Park) ----------
   function setScopeCourse(courseId) {
+    selectedRandom = false;
     if (courseId === 'daily_life') {
       selectedUnitId = 'daily_life_01';
-      selectedRandom = false;
+    } else if (courseId === 'microeconomics') {
+      const first = EGL_Vocab.getMicroChapters()[0];
+      selectedUnitId = first ? first.id : selectedUnitId;
     } else {
-      // Business course — default to Unit 1 if currently on daily life
-      if (selectedUnitId === 'daily_life_01' || selectedRandom) {
-        const first = EGL_Vocab.getBusinessUnits()[0];
-        selectedUnitId = first ? first.id : EGL_Vocab.getBusinessDeckIds()[0];
-        selectedRandom = false;
-      } else if (!EGL_Vocab.isBusinessUnitId(selectedUnitId)) {
-        const first = EGL_Vocab.getBusinessUnits()[0];
-        selectedUnitId = first ? first.id : selectedUnitId;
-        selectedRandom = false;
-      }
+      const first = EGL_Vocab.getBusinessUnits()[0];
+      selectedUnitId = first ? first.id : EGL_Vocab.getBusinessDeckIds()[0];
     }
     renderScopePicker();
+    renderGamesList();
   }
 
   function setScopeUnit(unitId) {
-    if (unitId === '__random') {
-      selectedRandom = true;
+    if (unitId === '__random_micro') {
+      selectedRandom = 'micro';
+    } else if (unitId === '__random') {
+      selectedRandom = 'business';
     } else {
       selectedUnitId = unitId;
       selectedRandom = false;
       EGL_Vocab.setActiveDeck(unitId);
     }
     renderScopePicker();
+    renderGamesList();
   }
 
   function renderScopePicker() {
@@ -269,10 +288,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const cur = $('scope-current');
     if (!courseRow || !unitRow) return;
 
-    const isDaily = !selectedRandom && selectedUnitId === 'daily_life_01';
+    const course = currentScopeCourse();
+    const isDaily = course === 'daily_life';
+    const isMicro = course === 'microeconomics';
+    const isBusiness = course === 'business';
 
     const dailyDeck = EGL_Vocab.getDeck('daily_life_01');
     const businessUnits = EGL_Vocab.getBusinessUnits();
+    const microChapters = EGL_Vocab.getMicroChapters();
 
     courseRow.innerHTML = `
       <button class="scope-pill ${isDaily ? 'is-active' : ''}" data-course="daily_life" type="button">
@@ -280,18 +303,20 @@ document.addEventListener('DOMContentLoaded', () => {
         <span class="scope-pill-name">${esc(tt('gamePark.scope.dailyLife'))}</span>
         <span class="scope-pill-meta">${dailyDeck ? tt('gamePark.scope.words', { count: dailyDeck.words.length }) : ''}</span>
       </button>
-      <button class="scope-pill ${!isDaily ? 'is-active' : ''}" data-course="business" type="button">
+      <button class="scope-pill ${isBusiness ? 'is-active' : ''}" data-course="business" type="button">
         <span class="scope-pill-kicker">${esc(tt('gamePark.scope.courseKicker'))}</span>
         <span class="scope-pill-name">${esc(tt('gamePark.scope.businessStudies'))}</span>
         <span class="scope-pill-meta">${esc(tt('gamePark.scope.businessMeta'))}</span>
       </button>
+      <button class="scope-pill ${isMicro ? 'is-active' : ''}" data-course="microeconomics" type="button">
+        <span class="scope-pill-kicker">${esc(tt('gamePark.scope.courseKicker'))}</span>
+        <span class="scope-pill-name">${esc(tt('gamePark.scope.microeconomics'))}</span>
+        <span class="scope-pill-meta">${esc(tt('gamePark.scope.microMeta'))}</span>
+      </button>
     `;
 
     courseRow.querySelectorAll('[data-course]').forEach(b => {
-      b.addEventListener('click', () => {
-        if (b.dataset.course === 'daily_life') setScopeCourse('daily_life');
-        else setScopeCourse('business');
-      });
+      b.addEventListener('click', () => setScopeCourse(b.dataset.course));
     });
 
     if (isDaily) {
@@ -304,23 +329,49 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       unitRow.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => setScopeUnit(b.dataset.unit)));
       cur.innerHTML = tt('gamePark.scope.playingWithDeck', { name: esc(dailyDeck.name), count: dailyDeck.words.length });
+    } else if (isMicro) {
+      const playable = microChapters.filter(ch => (ch.questions || []).some(q => q.status === 'verified' && q.correct));
+      unitRow.innerHTML = microChapters.map(ch => {
+        const deck = EGL_Vocab.getDeck(ch.id);
+        const n = deck ? deck.words.length : 0;
+        const active = selectedRandom !== 'micro' && selectedUnitId === ch.id;
+        return `<button class="scope-pill ${active ? 'is-active' : ''}" data-unit="${esc(ch.id)}" type="button">
+          <span class="scope-pill-kicker">${esc(tt('gamePark.scope.chapterLabel', { number: ch.chapter }))}</span>
+          <span class="scope-pill-name">${esc(ch.name)}</span>
+          <span class="scope-pill-meta">${esc(tt('gamePark.scope.questions', { count: n }))}</span>
+        </button>`;
+      }).join('') + (playable.length ? `
+        <button class="scope-pill scope-pill--random ${selectedRandom === 'micro' ? 'is-active' : ''}" data-unit="__random_micro" type="button">
+          <span class="scope-pill-kicker">${esc(tt('gamePark.scope.surpriseKicker'))}</span>
+          <span class="scope-pill-name">${esc(tt('gamePark.scope.randomChapter'))}</span>
+          <span class="scope-pill-meta">${esc(tt('gamePark.scope.pickOneChapter'))}</span>
+        </button>` : '');
+      unitRow.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => setScopeUnit(b.dataset.unit)));
+      if (selectedRandom === 'micro') {
+        cur.innerHTML = tt('gamePark.scope.playingWithRandomChapter');
+      } else {
+        const d = EGL_Vocab.getDeck(selectedUnitId);
+        cur.innerHTML = d
+          ? tt('gamePark.scope.playingWithChapter', { name: esc(d.name), count: d.words.length })
+          : esc(tt('gamePark.scope.chooseChapter'));
+      }
     } else {
       unitRow.innerHTML = businessUnits.map(u => {
-        const active = !selectedRandom && selectedUnitId === u.id;
+        const active = selectedRandom !== 'business' && selectedRandom !== true && selectedUnitId === u.id;
         return `<button class="scope-pill ${active ? 'is-active' : ''}" data-unit="${esc(u.id)}" type="button">
           <span class="scope-pill-kicker">${esc(tt('gamePark.scope.unitLabel', { number: u.unit }))}</span>
           <span class="scope-pill-name">${esc(u.name)}</span>
           <span class="scope-pill-meta">${esc(tt('gamePark.scope.words', { count: u.words.length }))}</span>
         </button>`;
       }).join('') + `
-        <button class="scope-pill scope-pill--random ${selectedRandom ? 'is-active' : ''}" data-unit="__random" type="button">
+        <button class="scope-pill scope-pill--random ${selectedRandom === 'business' || selectedRandom === true ? 'is-active' : ''}" data-unit="__random" type="button">
           <span class="scope-pill-kicker">${esc(tt('gamePark.scope.surpriseKicker'))}</span>
           <span class="scope-pill-name">${esc(tt('gamePark.scope.randomUnit'))}</span>
           <span class="scope-pill-meta">${esc(tt('gamePark.scope.pickOneOfEight'))}</span>
         </button>
       `;
       unitRow.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => setScopeUnit(b.dataset.unit)));
-      if (selectedRandom) {
+      if (selectedRandom === 'business' || selectedRandom === true) {
         cur.innerHTML = tt('gamePark.scope.playingWithRandom');
       } else {
         const d = EGL_Vocab.getDeck(selectedUnitId);
@@ -336,8 +387,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#seg-difficulty .seg-btn.active')?.dataset.diff || 'normal';
 
   function renderGamesList() {
-    const games = Object.values(EGL_Engine.games);
-    if ($('nav-games-count')) $('nav-games-count').innerText = games.length;
+    const allGames = Object.values(EGL_Engine.games);
+    const isMicro = currentScopeCourse() === 'microeconomics';
+    const games = isMicro ? allGames.filter(g => g.id === 'multiple-choice') : allGames;
+    if ($('nav-games-count')) $('nav-games-count').innerText = allGames.length;
 
     const catalog = $('games-catalog-container');
     if (!catalog) return;
@@ -385,7 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4. Decks & inspector -----------------------------------------------------
   const wordMatches = (w, q) =>
-    (w.word || '').toLowerCase().includes(q) || (w.meaning || '').toLowerCase().includes(q) || (w.type || '').toLowerCase().includes(q) || (w.note || '').toLowerCase().includes(q);
+    (w.word || '').toLowerCase().includes(q) || (w.meaning || '').toLowerCase().includes(q) || (w.type || '').toLowerCase().includes(q) || (w.note || '').toLowerCase().includes(q) || (w.questionEn || '').toLowerCase().includes(q) || (w.questionVi || '').toLowerCase().includes(q) || (w.originalId || '').toLowerCase().includes(q);
 
   const deckMatches = (d, q) => {
     if (!q) return true;
@@ -400,9 +453,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const tt = (k, p) => i18n ? i18n.t(k, p) : k;
     const daily = EGL_Vocab.getDeck('daily_life_01');
     const businessUnits = EGL_Vocab.getBusinessUnits().map(u => EGL_Vocab.getDeck(u.id)).filter(Boolean);
+    const microChapters = EGL_Vocab.getMicroChapters().map(ch => EGL_Vocab.getDeck(ch.id)).filter(Boolean);
     return [
       { id: 'daily_life', name: tt('decks.course.dailyLife'), decks: daily ? [daily] : [] },
-      { id: 'english_for_business_studies', name: tt('decks.course.businessStudies'), level: 'Business English', description: tt('decks.course.businessDesc'), decks: businessUnits }
+      { id: 'english_for_business_studies', name: tt('decks.course.businessStudies'), level: 'Business English', description: tt('decks.course.businessDesc'), decks: businessUnits },
+      { id: 'microeconomics', name: tt('decks.course.microeconomics'), level: 'Microeconomics', description: tt('decks.course.microDesc'), decks: microChapters }
     ];
   }
 
@@ -413,12 +468,20 @@ document.addEventListener('DOMContentLoaded', () => {
     d.words.forEach(w => total += EGL_Progress.getMastery(w.word));
     const avg = d.words.length > 0 ? Math.round(total / d.words.length) : 0;
     const isActive = (d.id === EGL_Vocab.activeDeckId);
+    const isMicro = d.courseId === 'microeconomics';
     const level = d.level || 'A2';
-    const unitBadge = d.unitNumber ? tt('gamePark.scope.unitLabel', { number: d.unitNumber }) : level;
-    const countLabel = tt('decks.card.words', { count: d.words.length });
+    const unitBadge = d.unitNumber
+      ? (isMicro ? tt('gamePark.scope.chapterLabel', { number: d.unitNumber }) : tt('gamePark.scope.unitLabel', { number: d.unitNumber }))
+      : level;
+    const countLabel = isMicro
+      ? tt('decks.card.questions', { count: d.words.length })
+      : tt('decks.card.words', { count: d.words.length });
+    const viewLabel = isMicro ? tt('decks.card.viewQuestions') : tt('decks.card.viewWords');
+    const startLabel = isMicro && !d.words.length ? tt('decks.card.noVerified') : (isActive ? `${icons.check} ${esc(tt('decks.card.selected'))}` : esc(tt('decks.card.startLearning')));
+    const startDisabled = isMicro && !d.words.length;
 
     return `
-      <article class="deck-card lvl-${esc(level)} ${isActive ? 'is-active' : ''} ${d.courseId === 'english_for_business_studies' ? 'deck-card--unit' : ''}">
+      <article class="deck-card lvl-${esc(level)} ${isActive ? 'is-active' : ''} ${d.courseId === 'english_for_business_studies' ? 'deck-card--unit' : ''} ${isMicro ? 'deck-card--unit' : ''}">
         <div class="deck-card-top">
           <span class="tag tag-level">${esc(unitBadge)}</span>
           <span class="deck-count">${esc(countLabel)}</span>
@@ -428,9 +491,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="meter-row"><span>${esc(tt('decks.card.mastery'))}</span><strong>${avg}%</strong></div>
         <div class="meter"><div class="meter-fill ${meterClass(avg)}" style="width:${avg}%"></div></div>
         <div class="deck-actions">
-          <button class="btn btn-secondary btn-sm btn-inspect" data-id="${esc(d.id)}">${esc(tt('decks.card.viewWords'))}</button>
-          <button class="btn btn-primary btn-sm btn-select-deck ${isActive ? 'is-current' : ''}" data-id="${esc(d.id)}">
-            ${isActive ? `${icons.check} ${esc(tt('decks.card.selected'))}` : esc(tt('decks.card.startLearning'))}
+          <button class="btn btn-secondary btn-sm btn-inspect" data-id="${esc(d.id)}">${esc(viewLabel)}</button>
+          <button class="btn btn-primary btn-sm btn-select-deck ${isActive ? 'is-current' : ''}" data-id="${esc(d.id)}" ${startDisabled ? 'disabled' : ''}>
+            ${startLabel}
           </button>
         </div>
       </article>
@@ -480,23 +543,36 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         list.innerHTML = filteredSections.map(sec => {
           const isBusiness = sec.id === 'english_for_business_studies';
+          const isMicro = sec.id === 'microeconomics';
           const count = sec.decks.length;
-          const labelKey = isBusiness
-            ? (count === 1 ? 'decks.course.unitsLabel.one' : 'decks.course.unitsLabel.other')
-            : (count === 1 ? 'decks.course.deckLabel.one' : 'decks.course.deckLabel.other');
+          const labelKey = isMicro
+            ? (count === 1 ? 'decks.course.chaptersLabel.one' : 'decks.course.chaptersLabel.other')
+            : isBusiness
+              ? (count === 1 ? 'decks.course.unitsLabel.one' : 'decks.course.unitsLabel.other')
+              : (count === 1 ? 'decks.course.deckLabel.one' : 'decks.course.deckLabel.other');
+          const desc = sec.description || tt(isMicro ? 'decks.course.microDesc' : isBusiness ? 'decks.course.businessDesc' : 'decks.course.everydayVocab');
+          const exportBtn = isMicro
+            ? `<button class="btn btn-secondary btn-sm btn-export-micro" type="button">${esc(tt('decks.actions.exportMicro'))}</button>`
+            : '';
           return `
-            <div class="course-block ${isBusiness ? 'course-block--business' : ''}">
+            <div class="course-block ${isBusiness ? 'course-block--business' : ''} ${isMicro ? 'course-block--micro' : ''}">
               <div class="course-head">
                 <div>
                   <h4 class="course-title">${esc(sec.name)}</h4>
-                  <p class="hint">${esc(sec.description || tt(isBusiness ? 'decks.course.businessDesc' : 'decks.course.everydayVocab'))}</p>
+                  <p class="hint">${esc(desc)}</p>
                 </div>
-                <span class="tag ${isBusiness ? 'tag-honey' : 'tag-sky'}">${esc(tt(labelKey, { count }))}</span>
+                <div class="course-head-actions">
+                  ${exportBtn}
+                  <span class="tag ${isMicro ? 'tag-sage' : isBusiness ? 'tag-honey' : 'tag-sky'}">${esc(tt(labelKey, { count }))}</span>
+                </div>
               </div>
               <div class="deck-grid">${sec.decks.map(deckCardHTML).join('')}</div>
             </div>
           `;
         }).join('');
+        list.querySelectorAll('.btn-export-micro').forEach(btn => {
+          btn.addEventListener('click', exportMicroCourse);
+        });
         bindDeckButtons(list, (id) => inspectDeck(id));
       }
     }
@@ -529,12 +605,54 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     $('inspector-title').innerText = deck.name;
-    $('inspector-subtitle').innerText = list.length === deck.words.length
-      ? tt('decks.inspector.subtitle.all', { count: deck.words.length })
-      : tt('decks.inspector.subtitle.filtered', { filtered: list.length, total: deck.words.length });
+    const isQuiz = deck.kind === 'quiz' || deck.courseId === 'microeconomics';
+    const thead = $('inspector-words-tbody') && $('inspector-words-tbody').closest('table')
+      ? $('inspector-words-tbody').closest('table').querySelector('thead tr')
+      : null;
+    if (thead) {
+      if (isQuiz) {
+        thead.innerHTML = `
+          <th>${esc(tt('decks.inspector.th.answer'))}</th>
+          <th colspan="2">${esc(tt('decks.inspector.th.question'))}</th>
+          <th>${esc(tt('decks.inspector.th.meaning'))}</th>
+          <th>${esc(tt('decks.inspector.th.mastery'))}</th>
+          <th></th>`;
+      } else {
+        thead.innerHTML = `
+          <th>${esc(tt('decks.inspector.th.word'))}</th>
+          <th>${esc(tt('decks.inspector.th.phonetic'))}</th>
+          <th>${esc(tt('decks.inspector.th.type'))}</th>
+          <th>${esc(tt('decks.inspector.th.meaning'))}</th>
+          <th>${esc(tt('decks.inspector.th.mastery'))}</th>
+          <th><span class="sr-only">${esc(tt('decks.inspector.th.speak'))}</span></th>`;
+      }
+    }
+    if (isQuiz) {
+      $('inspector-subtitle').innerText = tt('decks.inspector.subtitle.quizAll', {
+        verified: deck.verifiedCount != null ? deck.verifiedCount : deck.words.length,
+        total: deck.totalCount != null ? deck.totalCount : (deck.questions ? deck.questions.length : deck.words.length)
+      });
+    } else {
+      $('inspector-subtitle').innerText = list.length === deck.words.length
+        ? tt('decks.inspector.subtitle.all', { count: deck.words.length })
+        : tt('decks.inspector.subtitle.filtered', { filtered: list.length, total: deck.words.length });
+    }
 
     $('inspector-words-tbody').innerHTML = list.map(w => {
       const m = EGL_Progress.getMastery(w.word);
+      if (isQuiz) {
+        const stem = w.questionEn || w.word;
+        const short = stem.length > 110 ? stem.slice(0, 107) + '…' : stem;
+        return `
+          <tr>
+            <td><strong>${esc(w.originalId || w.word)}</strong></td>
+            <td colspan="2">${esc(short)}</td>
+            <td>${esc((w.correct || '') + (w.meaning ? ' · ' + w.meaning : ''))}</td>
+            <td><div class="cell-mastery"><div class="meter meter-sm"><div class="meter-fill ${meterClass(m)}" style="width:${m}%"></div></div>${m}%</div></td>
+            <td></td>
+          </tr>
+        `;
+      }
       return `
         <tr>
           <td><strong>${esc(w.word)}</strong></td>
@@ -624,13 +742,27 @@ document.addEventListener('DOMContentLoaded', () => {
     e.target.value = '';
   });
 
-  $('btn-export-vocab')?.addEventListener('click', () => {
-    const deck = EGL_Vocab.getActiveDeck();
-    const blob = new Blob([JSON.stringify(deck, null, 2)], { type: 'application/json' });
+  function downloadJSON(filename, text) {
+    const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${deck.id}.json`;
+    a.download = filename;
     a.click();
+  }
+
+  function exportMicroCourse() {
+    const text = EGL_Vocab.exportMicroCourseJSON();
+    if (!text) return;
+    downloadJSON('microeconomics.json', text);
+  }
+
+  $('btn-export-vocab')?.addEventListener('click', () => {
+    const deck = EGL_Vocab.getActiveDeck();
+    if (deck && deck.courseId === 'microeconomics') {
+      exportMicroCourse();
+      return;
+    }
+    downloadJSON(`${deck.id}.json`, JSON.stringify(deck, null, 2));
   });
 
   // 6. Greeting, home, review, achievements ---------------------------------

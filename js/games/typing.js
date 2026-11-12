@@ -257,8 +257,8 @@ EGL_Engine.register({
       foot.innerHTML = `
         <div class="g-feedback is-ok">${icons.check}
           <div class="g-feedback-text"><strong>${esc(tt('typing.feedback.correctTitle'))}</strong><span>${esc(tt('typing.feedback.correctSub'))}</span></div>
+          <button class="btn btn-primary" type="button" id="btn-type-next">${esc(tt('typing.btn.continue'))} ${icons.arrow}</button>
         </div>`;
-      this.later(() => this.advance(), 950);
     } else {
       const titleKey = giveUp ? 'typing.feedback.giveUpTitle' : 'typing.feedback.wrongTitle';
       foot.innerHTML = `
@@ -267,10 +267,10 @@ EGL_Engine.register({
           <button class="icon-btn" type="button" data-speak="${esc(cur.word)}" aria-label="${esc(tt('typing.pronounce', { word: cur.word }))}">${icons.speak}</button>
           <button class="btn btn-primary" type="button" id="btn-type-next">${esc(tt('typing.btn.continue'))} ${icons.arrow}</button>
         </div>`;
-      const nextBtn = foot.querySelector('#btn-type-next');
-      nextBtn.onclick = () => this.advance();
-      this.later(() => nextBtn.focus(), 80);
     }
+    const nextBtn = foot.querySelector('#btn-type-next');
+    nextBtn.onclick = () => this.advance();
+    this.later(() => nextBtn.focus(), 80);
   },
 
   next() {

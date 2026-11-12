@@ -450,6 +450,8 @@ svg { max-width: 100%; }
 .course-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1.5px dashed var(--line-2); }
 .course-title { font-family: var(--font-display); font-size: 1.18rem; }
 .course-block--business .course-title { font-size: 1.22rem; }
+.course-block--micro .course-title { font-size: 1.22rem; }
+.course-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* Game Park: scope picker (Course → Unit) */
 .scope-picker { margin-bottom: 18px; padding: 16px 16px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }

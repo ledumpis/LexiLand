@@ -205,18 +205,18 @@ EGL_Engine.register({
       foot.innerHTML = `
         <div class="g-feedback is-ok">${icons.check}
           <div class="g-feedback-text"><strong>${esc(tt('trueFalse.feedback.correctTitle'))}</strong><span>${detail}</span></div>
+          <button class="btn btn-primary" type="button" id="btn-tf-next">${esc(tt('trueFalse.feedback.continue'))} ${icons.arrow}</button>
         </div>`;
-      this.later(() => this.advance(), 1000);
     } else {
       foot.innerHTML = `
         <div class="g-feedback is-bad">${icons.cross}
           <div class="g-feedback-text"><strong>${esc(tt('trueFalse.feedback.wrongTitle'))}</strong><span>${detail}</span></div>
           <button class="btn btn-primary" type="button" id="btn-tf-next">${esc(tt('trueFalse.feedback.continue'))} ${icons.arrow}</button>
         </div>`;
-      const nextBtn = foot.querySelector('#btn-tf-next');
-      nextBtn.onclick = () => this.advance();
-      this.later(() => nextBtn.focus(), 80);
     }
+    const nextBtn = foot.querySelector('#btn-tf-next');
+    nextBtn.onclick = () => this.advance();
+    this.later(() => nextBtn.focus(), 80);
   },
 
   // Retry-aware scoring: first-try uses the normal engine path;

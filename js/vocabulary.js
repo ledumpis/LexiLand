@@ -1,7 +1,8 @@
 /**
  * English Game Lab — Vocabulary Repository
- * Courses: Daily Life (single deck) + English for Business Studies (8 unit decks)
- * Business vocabulary source: window.EGL_BUSINESS_COURSE (js/business-course.js)
+ * Courses: Daily Life + English for Business Studies (8 units) + Microeconomics (8 chapters)
+ * Business source: window.EGL_BUSINESS_COURSE
+ * Microeconomics source: window.EGL_MICRO_COURSE (quiz items, verified answers only in playable words)
  */
 const EGL_Vocab = {
   decks: [],
@@ -10,6 +11,8 @@ const EGL_Vocab = {
   // ---- Course / unit helpers ----
   BUSINESS_COURSE_ID: 'english_for_business_studies',
   BUSINESS_COURSE_NAME: 'English for Business Studies',
+  MICRO_COURSE_ID: 'microeconomics',
+  MICRO_COURSE_NAME: 'Microeconomics – Kinh tế vi mô',
 
   getBusinessCourse() {
     return window.EGL_BUSINESS_COURSE || null;
@@ -25,6 +28,7 @@ const EGL_Vocab = {
   },
 
   getCourseForDeck(deckId) {
+    if (this.isMicroChapterId(deckId)) return this.MICRO_COURSE_ID;
     if (this.isBusinessUnitId(deckId)) return this.BUSINESS_COURSE_ID;
     return deckId === 'daily_life_01' ? 'daily_life' : 'custom';
   },
@@ -36,6 +40,108 @@ const EGL_Vocab = {
   getRandomBusinessUnitId() {
     const ids = this.getBusinessDeckIds();
     return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
+  },
+
+  getMicroCourse() {
+    return window.EGL_MICRO_COURSE || null;
+  },
+
+  getMicroChapters() {
+    const c = this.getMicroCourse();
+    return c && Array.isArray(c.chapters) ? c.chapters : [];
+  },
+
+  isMicroChapterId(id) {
+    return typeof id === 'string' && id.indexOf('ktvm_ch') === 0;
+  },
+
+  getMicroDeckIds() {
+    return this.getMicroChapters().map(ch => ch.id);
+  },
+
+  getRandomMicroChapterId() {
+    const ids = this.getMicroChapters()
+      .filter(ch => (ch.questions || []).some(q => q.status === 'verified' && q.correct))
+      .map(ch => ch.id);
+    return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
+  },
+
+  questionToWord(q, chapter) {
+    const correctOpt = (q.options || []).find(o => o.key === q.correct);
+    return {
+      word: q.id,
+      meaning: correctOpt ? correctOpt.text : '',
+      type: 'quiz',
+      kind: 'quiz',
+      phonetic: '',
+      originalId: q.originalId,
+      questionEn: q.questionEn,
+      questionVi: q.questionVi,
+      options: q.options,
+      correct: q.correct,
+      explanationEn: q.explanationEn || '',
+      explanationVi: q.explanationVi || '',
+      table: q.table || null,
+      status: q.status,
+      chapter: chapter ? chapter.chapter : null
+    };
+  },
+
+  chapterToDeck(ch) {
+    const all = ch.questions || [];
+    const verified = all.filter(q => q.status === 'verified' && q.correct);
+    const course = this.getMicroCourse();
+    return {
+      id: ch.id,
+      name: 'Chapter ' + ch.chapter + ' — ' + ch.name,
+      shortName: ch.name,
+      unitNumber: ch.chapter,
+      courseId: this.MICRO_COURSE_ID,
+      courseName: (course && course.name) || this.MICRO_COURSE_NAME,
+      level: 'Microeconomics',
+      kind: 'quiz',
+      description: ch.description || (ch.name + ' · ' + verified.length + ' questions'),
+      descriptionVi: ch.descriptionVi || '',
+      nameVi: ch.nameVi || ch.name,
+      questions: all,
+      verifiedCount: verified.length,
+      totalCount: all.length,
+      words: verified.map(q => this.questionToWord(q, ch))
+    };
+  },
+
+  ensureMicroDecks() {
+    const chapters = this.getMicroChapters();
+    if (!chapters.length) return;
+    let changed = false;
+    chapters.forEach(ch => {
+      const deck = this.chapterToDeck(ch);
+      const idx = this.decks.findIndex(d => d.id === deck.id);
+      if (idx >= 0) {
+        const existing = this.decks[idx];
+        this.decks[idx] = Object.assign({}, existing, {
+          name: deck.name,
+          shortName: deck.shortName,
+          unitNumber: deck.unitNumber,
+          courseId: deck.courseId,
+          courseName: deck.courseName,
+          level: deck.level,
+          kind: deck.kind,
+          description: deck.description,
+          descriptionVi: deck.descriptionVi,
+          nameVi: deck.nameVi,
+          questions: deck.questions,
+          verifiedCount: deck.verifiedCount,
+          totalCount: deck.totalCount,
+          words: deck.words
+        });
+        changed = true;
+      } else {
+        this.decks.push(deck);
+        changed = true;
+      }
+    });
+    if (changed) this.save();
   },
 
   // Build a deck object from a business unit
@@ -102,8 +208,9 @@ const EGL_Vocab = {
       this.save();
     }
 
-    // Merge business units (idempotent, keeps Daily Life untouched)
+    // Merge business units and microeconomics chapters (idempotent)
     this.ensureBusinessDecks();
+    this.ensureMicroDecks();
 
     // Migrate old saves that have a course-level business deck (255 words) — remove it
     const legacyCourseDeck = this.decks.find(d => d.id === this.BUSINESS_COURSE_ID);
@@ -153,14 +260,28 @@ const EGL_Vocab = {
   importJSON(jsonText) {
     try {
       const parsed = JSON.parse(jsonText);
+      if (parsed && parsed.id === this.MICRO_COURSE_ID && Array.isArray(parsed.chapters)) {
+        window.EGL_MICRO_COURSE = parsed;
+        this.ensureMicroDecks();
+        return true;
+      }
       const packs = Array.isArray(parsed) ? parsed : [parsed];
       packs.forEach(p => {
         if (p.name && Array.isArray(p.words)) this.addDeck(p);
+        else if (p.chapter && Array.isArray(p.questions)) {
+          const deck = this.chapterToDeck(p);
+          this.addDeck(deck);
+        }
       });
       return true;
     } catch (e) {
       return false;
     }
+  },
+
+  exportMicroCourseJSON() {
+    const course = this.getMicroCourse();
+    return course ? JSON.stringify(course, null, 2) : '';
   },
 
   getDefaultDeck() {
