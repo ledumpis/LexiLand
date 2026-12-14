@@ -1925,11 +1925,11 @@
               "text": "when policymakers detect market failures."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "Price controls are used when policymakers judge the market price unfair to buyers or sellers. The highlighted option is that belief about unfairness, not fairness or a detected inefficiency.",
+          "explanationVi": "Kiểm soát giá được dùng khi nhà hoạch định chính sách cho rằng giá thị trường không công bằng với người mua hoặc người bán. Phương án được đánh dấu là niềm tin về sự không công bằng, không phải giá công bằng hay phát hiện mất hiệu quả.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1035"
         },
         {
@@ -1955,11 +1955,11 @@
               "text": "ceiling."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "D",
+          "status": "verified",
+          "explanationEn": "A legal maximum price is a price ceiling: sellers may not charge above that cap. A floor is a legal minimum, not a maximum.",
+          "explanationVi": "Mức giá tối đa theo luật là giá trần: người bán không được bán cao hơn mức đó. Giá sàn là mức tối thiểu theo luật, không phải mức tối đa.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1036"
         },
         {
@@ -1985,11 +1985,11 @@
               "text": "ceiling."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "A legal minimum price is a price floor: the price is not allowed to fall below that level. A ceiling is a legal maximum.",
+          "explanationVi": "Mức giá tối thiểu theo luật là giá sàn: giá không được giảm xuống dưới mức đó. Giá trần là mức tối đa theo luật.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1037"
         },
         {
@@ -2015,11 +2015,11 @@
               "text": "below the equilibrium price and causing a surplus."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "A",
+          "status": "verified",
+          "explanationEn": "A ceiling set above equilibrium does not constrain the market price, so it is not binding and has no effect. A ceiling is binding only when set below equilibrium, which causes a shortage rather than a surplus.",
+          "explanationVi": "Giá trần đặt trên giá cân bằng không ràng buộc giá thị trường, nên không có hiệu lực. Giá trần chỉ ràng buộc khi đặt dưới cân bằng, khi đó gây thiếu hụt chứ không phải dư thừa.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1038"
         },
         {
@@ -2045,11 +2045,11 @@
               "text": "below the equilibrium price, causing a surplus."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "A binding price floor sits above equilibrium. At that high legal minimum, quantity supplied exceeds quantity demanded, so a surplus appears.",
+          "explanationVi": "Giá sàn ràng buộc nằm trên giá cân bằng. Ở mức tối thiểu cao đó, lượng cung lớn hơn lượng cầu nên xuất hiện dư thừa.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1039"
         },
         {
@@ -2075,11 +2075,11 @@
               "text": "downward by less than $3.00."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "A",
+          "status": "verified",
+          "explanationEn": "A per-unit tax on sellers raises the cost of supplying each unit by the tax amount, so the supply curve shifts upward by exactly $3.00.",
+          "explanationVi": "Thuế theo đơn vị đánh vào người bán làm tăng chi phí cung mỗi đơn vị đúng bằng số thuế, nên đường cung dịch lên đúng $3,00.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1040"
         },
         {
@@ -2105,11 +2105,11 @@
               "text": "may increase, decrease, or have no effect on the size of the cell phone market."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "A tax on buyers raises the total price buyers pay and lowers the net price sellers receive, so equilibrium quantity falls and the market shrinks.",
+          "explanationVi": "Thuế đánh vào người mua làm tăng giá người mua phải trả và giảm giá ròng người bán nhận được, nên lượng cân bằng giảm và thị trường thu hẹp.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1041"
         },
         {
@@ -2135,11 +2135,11 @@
               "text": "less and sellers receive less than they did before the tax."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "A tax drives a wedge between the buyer price and the seller price: buyers pay more than before, and sellers receive less than before.",
+          "explanationVi": "Thuế tạo khoảng cách giữa giá người mua trả và giá người bán nhận: người mua trả nhiều hơn trước, người bán nhận ít hơn trước.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1042"
         },
         {
@@ -2165,11 +2165,11 @@
               "text": "increases a binding price floor in that market."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "Lowering a binding ceiling forces the legal maximum down, so the price sellers receive falls further. A binding floor or a tax cut would not produce that decrease in the seller price in the same way.",
+          "explanationVi": "Giảm giá trần đang ràng buộc kéo mức tối đa pháp lý xuống, nên giá người bán nhận được giảm thêm. Giá sàn ràng buộc hoặc cắt thuế không làm giảm giá người bán theo cách đó.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1043"
         },
         {
@@ -2195,11 +2195,11 @@
               "text": "All of the above are correct."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "A binding ceiling already limits quantity below equilibrium. Decreasing that ceiling tightens the shortage, so the quantity sold falls. Cutting a tax would tend to raise quantity, not reduce it.",
+          "explanationVi": "Giá trần ràng buộc đã giới hạn lượng dưới mức cân bằng. Giảm trần đó làm thiếu hụt nặng hơn, nên lượng bán giảm. Cắt thuế thường làm tăng lượng, không giảm lượng.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch6_1044"
         }
       ]
@@ -2235,11 +2235,11 @@
               "text": "minimize its total cost."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "In a competitive market a firm’s objective is profit, not revenue or cost minimization by itself. Profit is total revenue minus total cost.",
+          "explanationVi": "Trên thị trường cạnh tranh, mục tiêu của hãng là lợi nhuận, không phải tự thân tối đa hóa doanh thu hay tối thiểu hóa chi phí. Lợi nhuận bằng tổng doanh thu trừ tổng chi phí.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch7_q3001"
         },
         {
@@ -2295,11 +2295,11 @@
               "text": "output and profit."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "A production function maps how inputs are turned into output. It is not a relationship between cost and profit.",
+          "explanationVi": "Hàm sản xuất mô tả cách đầu vào được chuyển thành sản lượng. Đó không phải quan hệ giữa chi phí và lợi nhuận.",
+          "answerSource": "yellow_highlight",
           "ocrNotes": "Source spelling: “realtionship”, “ouput”.",
           "id": "ktvm_ch7_q3003"
         },
@@ -2326,11 +2326,11 @@
               "text": "labor divided by the change in total cost."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "Marginal product of labor is the extra output from one more unit of labor, so it is the change in output divided by the change in labor.",
+          "explanationVi": "Sản phẩm biên của lao động là sản lượng thêm từ một đơn vị lao động thêm, nên bằng thay đổi sản lượng chia cho thay đổi lao động.",
+          "answerSource": "yellow_highlight",
           "ocrNotes": "Source spelling: “caculated”.",
           "id": "ktvm_ch7_q3004"
         },
@@ -2357,11 +2357,11 @@
               "text": "explicit costs."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "C",
+          "status": "verified",
+          "explanationEn": "Fixed costs do not vary with output. Marginal and average costs change with quantity; explicit costs can be fixed or variable.",
+          "explanationVi": "Chi phí cố định không đổi khi sản lượng thay đổi. Chi phí biên và trung bình thay đổi theo sản lượng; chi phí tường minh có thể cố định hoặc biến đổi.",
+          "answerSource": "yellow_highlight",
           "ocrNotes": "Source merged “c. fixed costs.d. explicit costs.” into one run; split into C and D by order.",
           "id": "ktvm_ch7_q3005"
         },
@@ -2388,11 +2388,11 @@
               "text": "All of the above are correct."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "Steel used in each car varies with how many cars are made, so it is a variable cost. A yearly accounting contract and office rent do not vary with output in the same way.",
+          "explanationVi": "Thép dùng cho mỗi xe thay đổi theo số xe sản xuất, nên là chi phí biến đổi. Hợp đồng kế toán hàng năm và tiền thuê văn phòng không biến đổi theo sản lượng như vậy.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch7_3006"
         },
         {
@@ -2418,11 +2418,11 @@
               "text": "$500."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "D",
+          "status": "verified",
+          "explanationEn": "Total cost = (AVC + AFC) × Q = (2 + 3) × 100 = $500.",
+          "explanationVi": "Tổng chi phí = (AVC + AFC) × Q = (2 + 3) × 100 = $500.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch7_q3007"
         },
         {
@@ -2448,11 +2448,11 @@
               "text": "$54"
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "A",
+          "status": "verified",
+          "explanationEn": "From Table 13-8, fixed cost is $30 at every output. Average fixed cost at 5 units is 30 / 5 = $6.",
+          "explanationVi": "Theo Bảng 13-8, chi phí cố định là $30 ở mọi mức sản lượng. Chi phí cố định trung bình khi Q = 5 là 30 / 5 = $6.",
+          "answerSource": "yellow_highlight",
           "table": {
             "caption": "Table 13-8",
             "headers": [
@@ -2523,11 +2523,11 @@
               "text": "$34"
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "C",
+          "status": "verified",
+          "explanationEn": "From Table 13-8, variable cost at 5 units is $190. Average variable cost is 190 / 5 = $38.",
+          "explanationVi": "Theo Bảng 13-8, chi phí biến đổi khi Q = 5 là $190. Chi phí biến đổi trung bình là 190 / 5 = $38.",
+          "answerSource": "yellow_highlight",
           "table": {
             "caption": "Table 13-8",
             "headers": [
@@ -2598,11 +2598,11 @@
               "text": "$60"
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "D",
+          "status": "verified",
+          "explanationEn": "Marginal cost of the fifth unit is the rise in variable (or total) cost from 4 to 5 units: 190 − 130 = $60.",
+          "explanationVi": "Chi phí biên của đơn vị thứ năm là mức tăng chi phí biến đổi (hoặc tổng chi phí) khi Q tăng từ 4 lên 5: 190 − 130 = $60.",
+          "answerSource": "yellow_highlight",
           "table": {
             "caption": "Table 13-8",
             "headers": [
@@ -2683,11 +2683,11 @@
               "text": "$1."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "Average revenue is total revenue divided by quantity. With a competitive price of $5 at every quantity, AR from selling 3 units is (5 × 3) / 3 = $5, not total revenue of $15.",
+          "explanationVi": "Doanh thu trung bình là tổng doanh thu chia sản lượng. Giá cạnh tranh $5 ở mọi mức lượng, nên AR khi bán 3 đơn vị là (5 × 3) / 3 = $5, không phải tổng doanh thu $15.",
+          "answerSource": "yellow_highlight",
           "table": {
             "caption": "Demand curve faced by a competitive firm",
             "headers": [
@@ -2746,11 +2746,11 @@
               "text": "$11."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "Marginal revenue is the change in total revenue from one more unit. In the table, TR rises by $6 with each extra unit (0→6→12→18→24), so MR = $6.",
+          "explanationVi": "Doanh thu biên là thay đổi tổng doanh thu khi bán thêm một đơn vị. Trong bảng, TR tăng $6 mỗi đơn vị (0→6→12→18→24), nên MR = $6.",
+          "answerSource": "yellow_highlight",
           "table": {
             "caption": "Total revenue of a competitive firm",
             "headers": [
@@ -2805,11 +2805,11 @@
               "text": "All of the above are correct."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "D",
+          "status": "verified",
+          "explanationEn": "For a competitive firm, MR equals price, and price equals average revenue (TR / Q). Profit-max output is where MR equals that common value, so all three statements hold.",
+          "explanationVi": "Với hãng cạnh tranh, MR bằng giá, và giá bằng doanh thu trung bình (TR / Q). Mức sản lượng tối đa hóa lợi nhuận thỏa MR bằng cùng giá trị đó, nên cả ba phát biểu đều đúng.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch8_q3013"
         },
         {
@@ -2835,11 +2835,11 @@
               "text": "average revenue equals average total cost."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "C",
+          "status": "verified",
+          "explanationEn": "Profit is maximized where marginal revenue equals marginal cost. Equality of MR with ATC or AVC is not the profit-max rule.",
+          "explanationVi": "Lợi nhuận tối đa khi doanh thu biên bằng chi phí biên. MR bằng ATC hoặc AVC không phải điều kiện tối đa hóa lợi nhuận.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch8_q3014"
         },
         {
@@ -2865,11 +2865,11 @@
               "text": "greater than marginal cost."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "In the short run a competitive firm shuts down if price is below average variable cost, because then it cannot cover even its variable costs. Price below ATC but above AVC means it still operates at a loss.",
+          "explanationVi": "Ngắn hạn, hãng cạnh tranh đóng cửa tạm thời nếu giá thấp hơn chi phí biến đổi trung bình, vì khi đó không bù nổi chi phí biến đổi. Giá dưới ATC nhưng trên AVC thì vẫn sản xuất dù lỗ.",
+          "answerSource": "yellow_highlight",
           "ocrNotes": "Source spelling: “marrket”.",
           "id": "ktvm_ch8_q3015"
         },
@@ -2896,11 +2896,11 @@
               "text": "marginal cost"
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "D",
+          "status": "verified",
+          "explanationEn": "The competitive firm’s short-run supply is its marginal-cost curve (above AVC). MR, AVC, and ATC are not that supply curve by themselves.",
+          "explanationVi": "Đường cung ngắn hạn của hãng cạnh tranh là đường chi phí biên (phần trên AVC). MR, AVC và ATC tự thân không phải đường cung đó.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch8_q3016"
         },
         {
@@ -2926,11 +2926,11 @@
               "text": "the average fixed cost curve"
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "C",
+          "status": "verified",
+          "explanationEn": "Short-run supply is the marginal-cost curve above average variable cost: the firm produces where P = MC only if P ≥ AVC; otherwise it shuts down.",
+          "explanationVi": "Đường cung ngắn hạn là đường chi phí biên nằm trên chi phí biến đổi trung bình: hãng sản xuất tại P = MC chỉ khi P ≥ AVC; nếu không thì đóng cửa tạm thời.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch8_q3017"
         },
         {
@@ -2956,11 +2956,11 @@
               "text": "Both a and b are correct."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "C",
+          "status": "verified",
+          "explanationEn": "A competitive firm exits in the long run when it cannot cover total cost, i.e. when ATC exceeds price. Entry occurs when price exceeds ATC, not exit.",
+          "explanationVi": "Hãng cạnh tranh rời ngành trong dài hạn khi không bù nổi tổng chi phí, tức ATC lớn hơn giá. Khi giá vượt ATC thì vào ngành, không phải rời ngành.",
+          "answerSource": "yellow_highlight",
           "ocrNotes": "Source spelling: “marrket”.",
           "id": "ktvm_ch8_q3018"
         },
@@ -2987,11 +2987,11 @@
               "text": "average total costs will fall."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "B",
+          "status": "verified",
+          "explanationEn": "Price $130 is below ATC $135, so firms earn negative economic profit. In the long run some firms exit. Entry or a falling price would not follow from current losses.",
+          "explanationVi": "Giá $130 thấp hơn ATC $135, nên các hãng bị lỗ kinh tế. Dài hạn một số hãng rời ngành. Lỗ hiện tại không dẫn tới vào thêm ngành hay giá giảm.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch8_q3019"
         },
         {
@@ -3017,11 +3017,11 @@
               "text": "accounting profits are zero."
             }
           ],
-          "correct": null,
-          "status": "needs_verification",
-          "explanationEn": "",
-          "explanationVi": "",
-          "answerSource": null,
+          "correct": "C",
+          "status": "verified",
+          "explanationEn": "Entry and exit stop when economic profit is zero (P = minimum ATC). Accounting profit can still be positive because it omits opportunity cost. MR = MC is the output rule, not the long-run industry equilibrium condition.",
+          "explanationVi": "Vào ngành và rời ngành dừng khi lợi nhuận kinh tế bằng không (P = ATC tối thiểu). Lợi nhuận kế toán vẫn có thể dương vì không tính chi phí cơ hội. MR = MC là quy tắc sản lượng, không phải điều kiện cân bằng dài hạn của ngành.",
+          "answerSource": "yellow_highlight",
           "id": "ktvm_ch8_q3020"
         }
       ]

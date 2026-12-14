@@ -13,6 +13,8 @@ const EGL_Vocab = {
   BUSINESS_COURSE_NAME: 'English for Business Studies',
   MICRO_COURSE_ID: 'microeconomics',
   MICRO_COURSE_NAME: 'Microeconomics – Kinh tế vi mô',
+  MANAGEMENT_COURSE_ID: 'management',
+  MANAGEMENT_COURSE_NAME: 'Management',
 
   getBusinessCourse() {
     return window.EGL_BUSINESS_COURSE || null;
@@ -29,6 +31,7 @@ const EGL_Vocab = {
 
   getCourseForDeck(deckId) {
     if (this.isMicroChapterId(deckId)) return this.MICRO_COURSE_ID;
+    if (this.isManagementUnitId(deckId)) return this.MANAGEMENT_COURSE_ID;
     if (this.isBusinessUnitId(deckId)) return this.BUSINESS_COURSE_ID;
     return deckId === 'daily_life_01' ? 'daily_life' : 'custom';
   },
@@ -42,8 +45,37 @@ const EGL_Vocab = {
     return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
   },
 
-  getMicroCourse() {
+  getBuiltinMicroCourse() {
     return window.EGL_MICRO_COURSE || null;
+  },
+
+  getMicroCourse() {
+    return window.EGL_MICRO_RUNTIME_COURSE || window.EGL_MICRO_COURSE || null;
+  },
+
+  applyPublishedPackages() {
+    window.EGL_MICRO_RUNTIME_COURSE = null;
+    const builtin = this.getBuiltinMicroCourse();
+    if (!builtin || typeof EGLPublishedOverlay === 'undefined' || typeof EGLPackageManager === 'undefined') return;
+    try {
+      const progress = (typeof EGL_Storage !== 'undefined' && EGL_Storage.KEYS)
+        ? (EGL_Storage.get(EGL_Storage.KEYS.PROGRESS) || {})
+        : {};
+      const extraIds = Array.isArray(window.EGL_PACKAGE_EXTRA_IDS) ? window.EGL_PACKAGE_EXTRA_IDS : [];
+      const storage = (typeof window !== 'undefined' && window.localStorage)
+        ? window.localStorage
+        : {getItem() { return null; }, setItem() {}};
+      const manager = EGLPackageManager.create({
+        storage,
+        chapterIds: builtin.chapters.map(c => c.id),
+        builtinIds: builtin.chapters.flatMap(c => (c.questions || []).map(q => q.id)).concat(extraIds),
+        progressIds: Object.keys(progress.masteryMap || {})
+      });
+      window.EGL_MICRO_RUNTIME_COURSE = EGLPublishedOverlay.load(builtin, {manager});
+    } catch (err) {
+      window.EGL_MICRO_RUNTIME_COURSE = null;
+      if (typeof console !== 'undefined' && console.warn) console.warn('Published packages were not applied: ' + err.message);
+    }
   },
 
   getMicroChapters() {
@@ -53,6 +85,82 @@ const EGL_Vocab = {
 
   isMicroChapterId(id) {
     return typeof id === 'string' && id.indexOf('ktvm_ch') === 0;
+  },
+
+  getManagementCourse() {
+    return window.EGL_MANAGEMENT_COURSE || null;
+  },
+
+  getManagementUnits() {
+    const c = this.getManagementCourse();
+    return c && Array.isArray(c.units) ? c.units : [];
+  },
+
+  isManagementUnitId(id) {
+    return typeof id === 'string' && id.indexOf('qth_ch') === 0;
+  },
+
+  managementUnitToDeck(unit) {
+    const all = unit.questions || [];
+    const verified = all.filter(q => q.status === 'verified' && q.correct);
+    const course = this.getManagementCourse();
+    return {
+      id: unit.id,
+      name: 'Unit ' + unit.unit + ' — ' + unit.name,
+      shortName: unit.name,
+      unitNumber: unit.unit,
+      courseId: this.MANAGEMENT_COURSE_ID,
+      courseName: (course && course.name) || this.MANAGEMENT_COURSE_NAME,
+      level: 'Management',
+      kind: 'quiz',
+      description: unit.description || (unit.name + ' · ' + verified.length + ' questions'),
+      descriptionVi: unit.descriptionVi || '',
+      nameVi: unit.nameVi || unit.name,
+      questions: all,
+      verifiedCount: verified.length,
+      totalCount: all.length,
+      words: verified.map(q => this.questionToWord(q, {chapter: unit.unit}))
+    };
+  },
+
+  ensureManagementDecks() {
+    const units = this.getManagementUnits();
+    if (!units.length) return;
+    let changed = false;
+    units.forEach(unit => {
+      const deck = this.managementUnitToDeck(unit);
+      const idx = this.decks.findIndex(d => d.id === deck.id);
+      const overlayFields = d => JSON.stringify({
+        name:d.name, shortName:d.shortName, unitNumber:d.unitNumber, courseId:d.courseId, courseName:d.courseName,
+        level:d.level, kind:d.kind, description:d.description, descriptionVi:d.descriptionVi, nameVi:d.nameVi,
+        questions:d.questions, verifiedCount:d.verifiedCount, totalCount:d.totalCount, words:d.words
+      });
+      if (idx >= 0) {
+        const existing = this.decks[idx];
+        if (overlayFields(existing) === overlayFields(deck)) return;
+        this.decks[idx] = Object.assign({}, existing, {
+          name: deck.name,
+          shortName: deck.shortName,
+          unitNumber: deck.unitNumber,
+          courseId: deck.courseId,
+          courseName: deck.courseName,
+          level: deck.level,
+          kind: deck.kind,
+          description: deck.description,
+          descriptionVi: deck.descriptionVi,
+          nameVi: deck.nameVi,
+          questions: deck.questions,
+          verifiedCount: deck.verifiedCount,
+          totalCount: deck.totalCount,
+          words: deck.words
+        });
+        changed = true;
+      } else {
+        this.decks.push(deck);
+        changed = true;
+      }
+    });
+    if (changed) this.save();
   },
 
   getMicroDeckIds() {
@@ -83,6 +191,9 @@ const EGL_Vocab = {
       explanationVi: q.explanationVi || '',
       table: q.table || null,
       status: q.status,
+      origin: q.origin || 'builtin',
+      trust: q.trust || (q.origin === 'package' ? 'studio-ready' : (q.status === 'verified' ? 'source-verified' : 'unverified')),
+      packageId: q.packageId || null,
       chapter: chapter ? chapter.chapter : null
     };
   },
@@ -105,6 +216,8 @@ const EGL_Vocab = {
       nameVi: ch.nameVi || ch.name,
       questions: all,
       verifiedCount: verified.length,
+      sourceVerifiedCount: all.filter(q => q.status === 'verified' && q.origin !== 'package').length,
+      packageCount: all.filter(q => q.origin === 'package').length,
       totalCount: all.length,
       words: verified.map(q => this.questionToWord(q, ch))
     };
@@ -117,8 +230,15 @@ const EGL_Vocab = {
     chapters.forEach(ch => {
       const deck = this.chapterToDeck(ch);
       const idx = this.decks.findIndex(d => d.id === deck.id);
+      const overlayFields = d => JSON.stringify({
+        name:d.name, shortName:d.shortName, unitNumber:d.unitNumber, courseId:d.courseId, courseName:d.courseName,
+        level:d.level, kind:d.kind, description:d.description, descriptionVi:d.descriptionVi, nameVi:d.nameVi,
+        questions:d.questions, verifiedCount:d.verifiedCount, sourceVerifiedCount:d.sourceVerifiedCount,
+        packageCount:d.packageCount, totalCount:d.totalCount, words:d.words
+      });
       if (idx >= 0) {
         const existing = this.decks[idx];
+        if (overlayFields(existing) === overlayFields(deck)) return;
         this.decks[idx] = Object.assign({}, existing, {
           name: deck.name,
           shortName: deck.shortName,
@@ -132,6 +252,8 @@ const EGL_Vocab = {
           nameVi: deck.nameVi,
           questions: deck.questions,
           verifiedCount: deck.verifiedCount,
+          sourceVerifiedCount: deck.sourceVerifiedCount,
+          packageCount: deck.packageCount,
           totalCount: deck.totalCount,
           words: deck.words
         });
@@ -208,9 +330,27 @@ const EGL_Vocab = {
       this.save();
     }
 
+    // Overlay: clone-only. Same document listens for egl-packages-changed (Studio
+    // dispatches; it does not also call apply). Other tabs use the storage event
+    // on the packages key. Otherwise reload the learner page.
+    this.applyPublishedPackages();
+    if (typeof window !== 'undefined' && !this._publishedPackageListener && typeof EGLPackageManager !== 'undefined') {
+      this._publishedPackageListener = true;
+      const refreshOverlay = () => {
+        this.applyPublishedPackages();
+        this.ensureMicroDecks();
+      };
+      window.addEventListener('storage', e => {
+        if (e.key !== EGLPackageManager.STORAGE_KEY) return;
+        refreshOverlay();
+      });
+      window.addEventListener(EGLPackageManager.PACKAGES_CHANGED_EVENT, refreshOverlay);
+    }
+
     // Merge business units and microeconomics chapters (idempotent)
     this.ensureBusinessDecks();
     this.ensureMicroDecks();
+    this.ensureManagementDecks();
 
     // Migrate old saves that have a course-level business deck (255 words) — remove it
     const legacyCourseDeck = this.decks.find(d => d.id === this.BUSINESS_COURSE_ID);
