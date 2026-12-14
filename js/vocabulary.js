@@ -173,6 +173,17 @@ const EGL_Vocab = {
       .map(ch => ch.id);
     return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
   },
+  getRandomManagementUnitId() {
+  const ids = this.getManagementUnits()
+    .filter(unit => (unit.questions || []).some(
+      q => q.status === 'verified' && q.correct
+    ))
+    .map(unit => unit.id);
+
+  return ids.length
+    ? ids[Math.floor(Math.random() * ids.length)]
+    : null;
+},
 
   questionToWord(q, chapter) {
     const correctOpt = (q.options || []).find(o => o.key === q.correct);

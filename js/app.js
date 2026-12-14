@@ -99,15 +99,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function resolveGameWords() {
-    if (selectedRandom === 'micro') {
-      const pick = EGL_Vocab.getRandomMicroChapterId();
-      const deck = pick ? EGL_Vocab.getDeck(pick) : null;
-      if (deck) return { words: deck.words, scopeLabel: deck.name, unitId: pick };
-    } else if (selectedRandom) {
-      const pick = EGL_Vocab.getRandomBusinessUnitId();
-      const deck = pick ? EGL_Vocab.getDeck(pick) : null;
-      if (deck) return { words: deck.words, scopeLabel: deck.name, unitId: pick };
-    }
+  if (selectedRandom === 'micro') {
+    const pick = EGL_Vocab.getRandomMicroChapterId();
+    const deck = pick ? EGL_Vocab.getDeck(pick) : null;
+    if (deck) return { words: deck.words, scopeLabel: deck.name, unitId: pick };
+
+  } else if (selectedRandom === 'management') {
+    const pick = EGL_Vocab.getRandomManagementUnitId();
+    const deck = pick ? EGL_Vocab.getDeck(pick) : null;
+    if (deck) return { words: deck.words, scopeLabel: deck.name, unitId: pick };
+
+  } else if (selectedRandom) {
+    const pick = EGL_Vocab.getRandomBusinessUnitId();
+    const deck = pick ? EGL_Vocab.getDeck(pick) : null;
+    if (deck) return { words: deck.words, scopeLabel: deck.name, unitId: pick };
+  }
     const deck = EGL_Vocab.getDeck(selectedUnitId);
     if (!deck) return { words: EGL_Vocab.getActiveDeck().words, scopeLabel: EGL_Vocab.getActiveDeck().name, unitId: EGL_Vocab.getActiveDeck().id };
     return { words: deck.words, scopeLabel: deck.name, unitId: deck.id };
@@ -275,12 +281,14 @@ document.addEventListener('DOMContentLoaded', () => {
     renderGamesList();
   }
 
-  function setScopeUnit(unitId) {
-    if (unitId === '__random_micro') {
-      selectedRandom = 'micro';
-    } else if (unitId === '__random') {
-      selectedRandom = 'business';
-    } else {
+ function setScopeUnit(unitId) {
+  if (unitId === '__random_micro') {
+    selectedRandom = 'micro';
+  } else if (unitId === '__random_management') {
+    selectedRandom = 'management';
+  } else if (unitId === '__random') {
+    selectedRandom = 'business';
+  } else {
       selectedUnitId = unitId;
       selectedRandom = false;
       EGL_Vocab.setActiveDeck(unitId);
@@ -371,22 +379,40 @@ document.addEventListener('DOMContentLoaded', () => {
           ? tt('gamePark.scope.playingWithChapter', { name: esc(d.name), count: d.words.length })
           : esc(tt('gamePark.scope.chooseChapter'));
       }
-    } else if (isManagement) {
-      unitRow.innerHTML = managementUnits.map(u => {
-        const deck = EGL_Vocab.getDeck(u.id);
-        const n = deck ? deck.words.length : 0;
-        const active = selectedUnitId === u.id;
-        return `<button class="scope-pill ${active ? 'is-active' : ''}" data-unit="${esc(u.id)}" type="button">
-          <span class="scope-pill-kicker">${esc(tt('gamePark.scope.unitLabel', { number: u.unit }))}</span>
-          <span class="scope-pill-name">${esc(u.name)}</span>
-          <span class="scope-pill-meta">${esc(tt('gamePark.scope.questions', { count: n }))}</span>
-        </button>`;
-      }).join('');
-      unitRow.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => setScopeUnit(b.dataset.unit)));
-      const d = EGL_Vocab.getDeck(selectedUnitId);
-      cur.innerHTML = d
-        ? tt('gamePark.scope.playingWithChapter', { name: esc(d.name), count: d.words.length })
-        : esc(tt('gamePark.scope.chooseChapter'));
+   } else if (isManagement) {
+  const playable = managementUnits.filter(u =>
+    (u.questions || []).some(q => q.status === 'verified' && q.correct)
+  );
+
+  unitRow.innerHTML = managementUnits.map(u => {
+    const deck = EGL_Vocab.getDeck(u.id);
+    const n = deck ? deck.words.length : 0;
+    const active = selectedRandom !== 'management' && selectedUnitId === u.id;
+
+    return `<button class="scope-pill ${active ? 'is-active' : ''}" data-unit="${esc(u.id)}" type="button">
+      <span class="scope-pill-kicker">${esc(tt('gamePark.scope.unitLabel', { number: u.unit }))}</span>
+      <span class="scope-pill-name">${esc(u.name)}</span>
+      <span class="scope-pill-meta">${esc(tt('gamePark.scope.questions', { count: n }))}</span>
+    </button>`;
+  }).join('') + (playable.length ? `
+    <button class="scope-pill scope-pill--random ${selectedRandom === 'management' ? 'is-active' : ''}" data-unit="__random_management" type="button">
+      <span class="scope-pill-kicker">${esc(tt('gamePark.scope.surpriseKicker'))}</span>
+      <span class="scope-pill-name">${esc(tt('gamePark.scope.randomChapter'))}</span>
+      <span class="scope-pill-meta">${esc(tt('gamePark.scope.pickOneChapter'))}</span>
+    </button>` : '');
+
+  unitRow.querySelectorAll('[data-unit]').forEach(b =>
+    b.addEventListener('click', () => setScopeUnit(b.dataset.unit))
+  );
+
+  if (selectedRandom === 'management') {
+    cur.innerHTML = tt('gamePark.scope.playingWithRandomChapter');
+  } else {
+    const d = EGL_Vocab.getDeck(selectedUnitId);
+    cur.innerHTML = d
+      ? tt('gamePark.scope.playingWithChapter', { name: esc(d.name), count: d.words.length })
+      : esc(tt('gamePark.scope.chooseChapter'));
+  }
     } else {
       unitRow.innerHTML = businessUnits.map(u => {
         const active = selectedRandom !== 'business' && selectedRandom !== true && selectedUnitId === u.id;
@@ -1005,30 +1031,67 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. Results modal & session handlers -------------------------------------
   const hideResults = () => { $('results-overlay').style.display = 'none'; };
 
-  $('btn-res-play-again')?.addEventListener('click', () => {
-    hideResults();
-    const s = EGL_Engine.activeSession;
-    if (s) {
-      const gid = s.gameId;
-      const diff = s.difficulty;
-      if (selectedRandom) {
-        const pick = EGL_Vocab.getRandomBusinessUnitId();
-        const deck = pick ? EGL_Vocab.getDeck(pick) : null;
-        if (deck) {
-          const i18n = (typeof EGL_I18n !== 'undefined') ? EGL_I18n : null;
-          EGL_Utils.toast(i18n ? i18n.t('gameplay.playingWithRandom', { name: deck.name }) : `Random Unit → ${deck.name}`);
-          switchView('gameplay');
-          EGL_Engine.startSession(gid, diff, deck.words);
-          if (EGL_Engine.activeSession) EGL_Engine.activeSession.deckName = deck.name;
-          return;
-        }
+ $('btn-res-play-again')?.addEventListener('click', () => {
+  hideResults();
+
+  const s = EGL_Engine.activeSession;
+
+  if (s) {
+    const gid = s.gameId;
+    const diff = s.difficulty;
+
+    // Random Chapter / Random Unit
+    if (selectedRandom) {
+      let pick = null;
+
+      if (selectedRandom === 'management') {
+        pick = EGL_Vocab.getRandomManagementUnitId();
+      } else if (selectedRandom === 'micro') {
+        pick = EGL_Vocab.getRandomMicroChapterId();
+      } else {
+        pick = EGL_Vocab.getRandomBusinessUnitId();
       }
-      const d = EGL_Vocab.getDeck(selectedUnitId);
-      switchView('gameplay');
-      EGL_Engine.startSession(gid, diff, d ? d.words : null);
-      if (EGL_Engine.activeSession && d) EGL_Engine.activeSession.deckName = d.name;
+
+      const deck = pick ? EGL_Vocab.getDeck(pick) : null;
+
+      if (deck && deck.words.length) {
+        const i18n = typeof EGL_I18n !== 'undefined' ? EGL_I18n : null;
+
+        const label = i18n
+          ? i18n.t('gameplay.playingWithRandom', { name: deck.name })
+          : `Random Chapter → ${deck.name}`;
+
+        EGL_Utils.toast(label);
+        switchView('gameplay');
+        EGL_Engine.startSession(gid, diff, deck.words);
+
+        if (EGL_Engine.activeSession) {
+          EGL_Engine.activeSession.deckName = deck.name;
+        }
+
+        return;
+      }
+
+      EGL_Utils.toast(
+        typeof EGL_I18n !== 'undefined'
+          ? EGL_I18n.t('multipleChoice.toast.noVerified')
+          : 'No verified questions available.'
+      );
+
+      return;
     }
-  });
+
+    // Normal selected chapter / unit
+    const d = EGL_Vocab.getDeck(selectedUnitId);
+
+    switchView('gameplay');
+    EGL_Engine.startSession(gid, diff, d ? d.words : null);
+
+    if (EGL_Engine.activeSession && d) {
+      EGL_Engine.activeSession.deckName = d.name;
+    }
+  }
+});
 
   $('btn-res-choose-game')?.addEventListener('click', () => {
     hideResults();
