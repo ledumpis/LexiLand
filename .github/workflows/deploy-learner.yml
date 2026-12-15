@@ -1,0 +1,58 @@
+# Publishes only release/learner to GitHub Pages.
+# Does not upload the repository root, Studio, or tests.
+# Enable Pages: Settings → Pages → Source = GitHub Actions.
+name: Deploy learner
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'release/learner/**'
+      - '.github/workflows/deploy-learner.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Reject Studio and tests in artifact path
+        run: |
+          set -euo pipefail
+          ROOT="release/learner"
+          test -f "$ROOT/index.html"
+          test -f "$ROOT/.nojekyll"
+          test ! -f "$ROOT/dev.html"
+          test ! -f "$ROOT/js/dev/app.js"
+          test ! -d "$ROOT/tests"
+          if grep -R -l --include='*.html' --include='*.js' 'dev.html' "$ROOT" | grep -v README.md >/dev/null; then
+            echo "Learner HTML/JS must not link to dev.html"
+            exit 1
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload learner artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: release/learner
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

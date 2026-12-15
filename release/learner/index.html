@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6EE">
+  <title data-i18n="brand.subtitle">LexiLand — Your little World. Your English adventure.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23B9533B'/%3E%3Ctext x='16' y='23' font-size='20' font-family='Georgia,serif' font-weight='700' text-anchor='middle' fill='%23fff'%3EL%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/world.css">
+</head>
+<body class="theme-cozy">
+  <div class="app-layout">
+
+    <!-- ============ SIDEBAR / NAV ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">L</div>
+        <div class="brand-text">
+          <h1>LexiLand</h1>
+          <span data-i18n="brand.subtitle">Thế giới nhỏ. Hành trình tiếng Anh của bạn.</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main">
+        <button class="nav-item nav-primary active" data-view="home">
+          <span class="nav-label"><span class="nav-full" data-i18n="nav.home">Trang chủ</span><span class="nav-short" data-i18n="nav.home">Trang chủ</span></span>
+        </button>
+        <button class="nav-item nav-primary" data-view="games">
+          <span class="nav-label"><span class="nav-full" id="nav-games-label" data-i18n="nav.games">Trò chơi</span><span class="nav-short" data-i18n="nav.games">Trò chơi</span></span>
+          <span class="nav-count" id="nav-games-count"></span>
+        </button>
+        <button class="nav-item nav-primary" data-view="vocabulary">
+          <span class="nav-label"><span class="nav-full" data-i18n="nav.vocabulary">Bộ từ vựng</span><span class="nav-short" data-i18n="nav.vocabulary">Bộ từ vựng</span></span>
+        </button>
+        <button class="nav-item nav-secondary" data-view="review">
+          <span class="nav-label"><span class="nav-full" data-i18n="nav.review">Ôn tập</span><span class="nav-short" data-i18n="nav.review">Ôn tập</span></span>
+        </button>
+        <button class="nav-item nav-secondary" data-view="achievements">
+          <span class="nav-label"><span class="nav-full" data-i18n="nav.achievements">Thành tích</span><span class="nav-short" data-i18n="nav.achievements">Thành tích</span></span>
+        </button>
+        <button class="nav-item nav-secondary" data-view="settings">
+          <span class="nav-label"><span class="nav-full" data-i18n="nav.settings">Cài đặt</span><span class="nav-short" data-i18n="nav.settings">Cài đặt</span></span>
+        </button>
+        <button class="nav-item nav-primary nav-profile" data-view="profile" aria-label="Profile">
+          <span class="nav-label"><span class="nav-full" data-i18n="nav.profile">Hồ sơ</span><span class="nav-short" data-i18n="nav.profile">Hồ sơ</span></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-status">
+        <p class="sidebar-note">Take your time and enjoy learning.</p>
+        <div class="status-row">
+          <span class="status-level" id="hud-level-text">Level 1</span>
+          <span class="status-streak" id="hud-streak-text">0 day streak</span>
+        </div>
+        <div class="status-xp">
+          <div class="xp-track"><div class="xp-fill" id="hud-xp-bar" style="width: 0%"></div></div>
+          <span id="hud-xp-display">0 / 50 XP</span>
+        </div>
+        <div class="status-deck">
+          <small>Current deck</small>
+          <strong id="sidebar-active-deck-name">Daily Life Essentials</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <main class="main-stage">
+      <header class="top-nav">
+        <div class="greeting-box">
+          <h2 id="top-greeting">Welcome back</h2>
+          <p id="top-subgreeting">Ready for a little English practice today?</p>
+        </div>
+        <div class="header-actions">
+          <span class="chip mobile-only" id="top-level-chip">Lv 1</span>
+          <div class="chip" id="top-challenge-chip">
+            <span class="chip-dot"></span>
+            <span id="top-challenge-text">Daily: 0/20 từ</span>
+          </div>
+          <button class="sound-toggle" id="btn-quick-sound" aria-pressed="true" title="Toggle sound effects">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
+            <span id="sound-label">Sound on</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ======== VIEW: HOME ======== -->
+      <section id="view-home" class="view-panel active">
+
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow" data-i18n="home.eyebrow">Trạm Sạc Năng Lượng</span>
+            <h2 class="hero-title" data-i18n="home.heading">Chào mừng đến với LexiLand</h2>
+            <p class="hero-tagline" data-i18n="home.tagline">Chơi một chút - Học một chút - Vui mỗi ngày</p>
+            <p class="hero-desc" data-i18n="home.desc">Chậm mà chắc, chẳng cần vội vã đâu. Cứ tích lũy vài từ vựng qua vài trò chơi nho nhỏ, bạn sẽ thấy mình tiến bộ từng ngày.</p>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-lg" data-view="games" data-i18n="home.cta.play">Bắt đầu chơi</button>
+              <button class="btn btn-secondary btn-lg" data-view="vocabulary" data-i18n="home.cta.decks">Khám phá bộ từ</button>
+            </div>
+          </div>
+
+          <svg class="hero-art" viewBox="0 0 420 300" role="img" aria-label="A desk with stacked books, a cup of tea and a small plant">
+            <circle class="il-paper" cx="215" cy="150" r="128"/>
+            <g transform="rotate(-5 140 80)">
+              <path class="il-bubble" d="M104 100l-6 22 28-22z"/>
+              <rect class="il-bubble" x="78" y="52" width="128" height="52" rx="10"/>
+              <text class="il-text" x="142" y="86" text-anchor="middle">hello</text>
+            </g>
+            <g transform="rotate(6 292 92)">
+              <rect class="il-note" x="254" y="58" width="76" height="68" rx="4"/>
+              <text class="il-text" x="292" y="104" text-anchor="middle" style="font-size:30px">Aa</text>
+            </g>
+            <rect class="il-desk" x="30" y="236" width="360" height="14" rx="3"/>
+            <rect class="il-b1" x="62" y="206" width="132" height="30" rx="3"/>
+            <rect class="il-b2" x="74" y="178" width="108" height="28" rx="3"/>
+            <rect class="il-b3" x="68" y="152" width="118" height="26" rx="3"/>
+            <path class="il-page" d="M74 221h108M86 192h84M80 165h96"/>
+            <path class="il-pot" d="M216 206h44l-6 30h-32z"/>
+            <path class="il-leaf" d="M238 206c-22-6-30-30-26-48 20 4 30 26 26 48z"/>
+            <path class="il-leaf il-leaf2" d="M238 206c4-22 20-38 40-40 2 22-14 38-40 40z"/>
+            <path class="il-leaf" d="M238 206c-2-20 2-40 10-54 10 16 8 40-10 54z"/>
+            <path class="il-steam" d="M297 196c-6-8 6-12 0-20"/>
+            <path class="il-steam s2" d="M313 196c-6-8 6-12 0-20"/>
+            <rect class="il-mug" x="282" y="204" width="46" height="32" rx="6"/>
+            <path class="il-handle" d="M328 211c14 0 14 16 0 16"/>
+          </svg>
+        </div>
+
+        <!-- Progress ledger -->
+        <div class="ledger" aria-label="Your progress">
+          <div class="ledger-item">
+            <span class="ledger-label" data-i18n="home.ledger.level">Cấp độ</span>
+            <strong class="ledger-value" id="home-stat-level">1</strong>
+            <div class="mini-track"><div class="mini-fill" id="home-xp-bar" style="width:0%"></div></div>
+            <span class="ledger-sub" id="home-stat-xp">0 / 50 XP</span>
+          </div>
+          <div class="ledger-item">
+            <span class="ledger-label" data-i18n="home.ledger.streak">Chuỗi ngày</span>
+            <strong class="ledger-value" id="home-stat-streak">1</strong>
+            <span class="ledger-sub" id="home-stat-streak-sub">ngày liên tiếp</span>
+          </div>
+          <div class="ledger-item">
+            <span class="ledger-label" data-i18n="home.ledger.wordsMastered">Từ đã thuộc</span>
+            <strong class="ledger-value" id="home-stat-mastered">0</strong>
+            <span class="ledger-sub" id="home-stat-mastered-sub">trong bộ này</span>
+          </div>
+          <div class="ledger-item">
+            <span class="ledger-label" data-i18n="home.ledger.accuracy">Độ chính xác</span>
+            <strong class="ledger-value" id="home-stat-accuracy">—</strong>
+            <span class="ledger-sub" id="home-stat-games">0 lượt chơi</span>
+          </div>
+        </div>
+
+        <!-- Continue learning + Recommended -->
+        <div class="home-grid">
+          <section class="panel-continue">
+            <p class="eyebrow" data-i18n="home.continue.eyebrow">Học tiếp</p>
+            <div class="continue-head">
+              <h3 id="home-deck-name">Daily Life Essentials</h3>
+              <span class="tag tag-level" id="home-deck-level">A2</span>
+            </div>
+            <p class="muted" id="home-deck-desc"></p>
+            <div class="meter-row"><span data-i18n="home.continue.mastery">Độ thành thạo</span><strong id="home-deck-mastery">0%</strong></div>
+            <div class="meter"><div class="meter-fill" id="home-deck-bar" style="width:0%"></div></div>
+            <p class="continue-sub" id="home-deck-sub"></p>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="btn-home-weak" data-i18n="home.continue.practiceWeak">Luyện từ yếu</button>
+              <button class="btn btn-ghost" data-view="vocabulary" data-i18n="home.continue.switchDeck">Đổi bộ từ</button>
+            </div>
+          </section>
+
+          <section class="reco" id="home-reco">
+            <div class="game-art" id="reco-art" aria-hidden="true"></div>
+            <div class="reco-body">
+              <p class="eyebrow"><span data-i18n="home.reco.eyebrow">Gợi ý tiếp theo</span> · <span id="reco-tag">Study</span></p>
+              <h3 id="reco-name">Flashcard Challenge</h3>
+              <p class="muted" id="reco-desc"></p>
+              <button class="btn btn-primary" id="btn-reco-play" data-i18n="home.reco.playNow">Chơi ngay</button>
+              <div class="quick-links">
+                <span data-i18n="home.reco.orTry">Hoặc thử</span>
+                <button data-quick-game="multiple-choice">Multiple Choice</button>
+                <button data-quick-game="word-match">Word Match</button>
+                <button data-quick-game="flashcard">Flashcards</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Daily habit + Recent activity -->
+        <div class="home-grid home-grid-even">
+          <section class="habit">
+            <p class="eyebrow" data-i18n="home.habit.eyebrow">Mục tiêu hôm nay</p>
+            <h3 data-i18n="home.habit.title">Thói quen từ vựng hằng ngày</h3>
+            <p class="muted" data-i18n="home.habit.desc">Hoàn thành một vòng chơi hoặc trả lời đúng 20 từ để giữ chuỗi ngày học.</p>
+            <div class="habit-meter">
+              <div class="habit-track"><div class="habit-fill" id="home-challenge-fill" style="width: 0%"></div></div>
+              <span class="habit-count" id="home-challenge-count">0 / 20</span>
+            </div>
+            <div class="habit-foot">
+              <span id="home-challenge-msg" class="muted"></span>
+              <button class="btn btn-primary" id="btn-challenge-continue" data-i18n="home.habit.continue">Tiếp tục</button>
+            </div>
+          </section>
+
+          <section class="recent">
+            <div class="section-head"><h3 data-i18n="home.recent.title">Hoạt động gần đây</h3></div>
+            <ul class="recent-list" id="home-recent-list"></ul>
+          </section>
+        </div>
+
+        <!-- Deck preview -->
+        <div class="section-block">
+          <div class="section-head">
+            <div>
+              <h3 data-i18n="home.decks.title">Bộ từ của bạn</h3>
+              <p class="hint" data-i18n="home.decks.hint">Các bộ từ lặp lại ngắt quãng sẵn sàng để luyện tập</p>
+            </div>
+            <button class="btn-link" data-view="vocabulary"><span data-i18n="home.decks.all">Tất cả bộ từ</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="deck-grid" id="home-decks-preview"></div>
+        </div>
+      </section>
+
+      <!-- ======== VIEW: MINI GAMES ======== -->
+      <section id="view-games" class="view-panel">
+        <div class="page-head">
+          <div>
+            <h3 data-i18n="gamePark.title">Công viên Trò chơi</h3>
+            <p class="hint" data-i18n="gamePark.hint">Chọn Unit trước — trò chơi chỉ dùng từ của Unit đó.</p>
+          </div>
+          <div class="page-controls">
+            <div class="control">
+              <label data-i18n="gamePark.difficulty.label">Độ khó</label>
+              <div class="segmented" id="seg-difficulty">
+                <button class="seg-btn" data-diff="easy" data-i18n="gamePark.difficulty.easy">Dễ</button>
+                <button class="seg-btn active" data-diff="normal" data-i18n="gamePark.difficulty.normal">Thường</button>
+                <button class="seg-btn" data-diff="hard" data-i18n="gamePark.difficulty.hard">Khó</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scope picker: Course → Unit -->
+        <div class="scope-picker" id="scope-picker" aria-label="Study scope">
+          <div class="scope-row" id="scope-course-row" role="group" aria-label="Choose course"></div>
+          <div class="scope-row" id="scope-unit-row" role="group" aria-label="Choose unit"></div>
+          <div class="scope-current" id="scope-current" aria-live="polite"></div>
+        </div>
+
+        <p class="diff-hint" id="diff-hint">Thường · 10 từ mỗi lượt</p>
+
+        <div class="game-grid" id="games-catalog-container"></div>
+      </section>
+
+      <!-- ======== VIEW: WORD DECKS ======== -->
+      <section id="view-vocabulary" class="view-panel">
+        <div class="page-head">
+          <div>
+            <h3 data-i18n="decks.title">Bộ từ vựng</h3>
+            <p class="hint" data-i18n="decks.hint">Quản lý bộ từ hoặc nhập tệp JSON từ vựng.</p>
+          </div>
+          <div class="page-controls">
+            <div class="search-wrap">
+              <input type="search" id="vocab-search" class="field-input" data-i18n-placeholder="decks.search.placeholder" data-i18n-aria="decks.search.aria" placeholder="Tìm từ hoặc bộ từ..." autocomplete="off" aria-label="Tìm từ hoặc bộ từ">
+            </div>
+            <div class="btn-group">
+              <label class="btn btn-secondary" for="input-import-json" data-i18n="decks.actions.importJson">Nhập JSON</label>
+              <input type="file" id="input-import-json" accept=".json" style="display: none;">
+              <button class="btn btn-secondary" id="btn-export-vocab" data-i18n="decks.actions.exportActive">Xuất bộ đang chọn</button>
+              <button class="btn btn-primary" id="btn-new-pack" data-i18n="decks.actions.newDeck">+ Bộ từ mới</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="deck-grid" id="vocab-packs-container"></div>
+
+        <div class="inspector" id="words-inspector" style="display:none;">
+          <div class="inspector-head">
+            <div>
+              <h3 id="inspector-title" data-i18n="decks.inspector.title">Từ trong bộ</h3>
+              <p class="hint" id="inspector-subtitle"></p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-close-inspector" data-i18n="decks.inspector.close">Đóng</button>
+          </div>
+          <div class="table-scroll">
+            <table class="word-table">
+              <thead>
+                <tr>
+                  <th data-i18n="decks.inspector.th.word">Từ</th>
+                  <th data-i18n="decks.inspector.th.phonetic">Phiên âm</th>
+                  <th data-i18n="decks.inspector.th.type">Loại từ</th>
+                  <th data-i18n="decks.inspector.th.meaning">Nghĩa</th>
+                  <th data-i18n="decks.inspector.th.mastery">Độ thuộc</th>
+                  <th><span class="sr-only" data-i18n="decks.inspector.th.speak">Phát âm</span></th>
+                </tr>
+              </thead>
+              <tbody id="inspector-words-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== VIEW: REVIEW ======== -->
+      <section id="view-review" class="view-panel">
+        <div class="review-callout">
+          <div>
+            <h3 data-i18n="review.title">Từ cần ôn tập</h3>
+            <p class="muted" data-i18n="review.hint">Những từ bạn hay sai nhất sẽ hiện đầu tiên. Luyện đến khi thật nhuần nhuyễn.</p>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btn-start-weak-session" data-i18n="review.cta">Luyện từ yếu</button>
+        </div>
+        <div class="weak-list" id="weak-words-container"></div>
+      </section>
+
+      <!-- ======== VIEW: ACHIEVEMENTS ======== -->
+      <section id="view-achievements" class="view-panel">
+        <div class="page-head">
+          <div>
+            <h3 data-i18n="achievements.title">Cột mốc & Huy hiệu</h3>
+            <p class="hint" data-i18n="achievements.hint">Đạt được nhờ học đều đặn mỗi ngày</p>
+          </div>
+        </div>
+        <div class="badge-grid" id="achievements-container"></div>
+      </section>
+
+      <!-- ======== VIEW: SETTINGS ======== -->
+      <section id="view-settings" class="view-panel">
+        <div class="settings-wrap">
+          <h3 data-i18n="settings.prefs.heading">Tùy chọn</h3>
+          <div class="setting-row setting-language" id="setting-language-row">
+            <div>
+              <strong data-i18n="settings.language.label">Ngôn ngữ</strong>
+              <p data-i18n="settings.language.hint">Chọn ngôn ngữ hiển thị. Từ vựng đang học không bị thay đổi.</p>
+            </div>
+            <div class="lang-switch" role="group" aria-label="Language">
+              <button type="button" class="btn btn-secondary lang-btn" data-lang="vi" aria-pressed="true" aria-label="Tiếng Việt">🇻🇳 Tiếng Việt</button>
+              <button type="button" class="btn btn-secondary lang-btn" data-lang="en" aria-pressed="false" aria-label="English">🇬🇧 English</button>
+            </div>
+          </div>
+
+          <h3 data-i18n="settings.prefs.heading" style="margin-top:40px;">Tùy chọn</h3>
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="settings.sound.label">Hiệu ứng âm thanh</strong>
+              <p data-i18n="settings.sound.hint">Âm báo nhẹ cho câu trả lời và mốc cấp độ.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-sfx" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="settings.tts.label">Phát âm giọng nói</strong>
+              <p data-i18n="settings.tts.hint">Phát âm tiếng Anh bằng giọng đọc của trình duyệt.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-tts" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <h3 class="settings-gap" data-i18n="settings.backup.heading">Sao lưu & khôi phục dữ liệu</h3>
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="settings.backup.fullLabel">Sao lưu toàn bộ</strong>
+              <p data-i18n="settings.backup.fullHint">Xuất tất cả bộ từ, XP và thống kê thành thạo ra một tệp JSON.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-secondary" id="btn-export-full" data-i18n="settings.backup.export">Xuất bản sao lưu</button>
+              <label class="btn btn-secondary" for="input-import-full" data-i18n="settings.backup.import">Nhập bản sao lưu</label>
+              <input type="file" id="input-import-full" accept=".json" style="display:none;">
+            </div>
+          </div>
+          <div class="setting-row setting-danger">
+            <div>
+              <strong data-i18n="settings.reset.label">Đặt lại tiến độ</strong>
+              <p data-i18n="settings.reset.hint">Đặt lại XP, cấp độ, chuỗi ngày và độ thành thạo về 0.</p>
+            </div>
+            <button class="btn btn-danger" id="btn-reset-data" data-i18n="settings.reset.button">Đặt lại tiến độ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== VIEW: PROFILE (hub) ======== -->
+      <section id="view-profile" class="view-panel">
+        <div class="page-head">
+          <div>
+            <h3 data-i18n="profile.title">Hồ sơ</h3>
+            <p class="hint" data-i18n="profile.hint">Từ vựng, tiến độ và cài đặt của bạn — tất cả ở một nơi.</p>
+          </div>
+        </div>
+        <div class="profile-grid">
+          <section class="profile-card">
+            <h4 data-i18n="profile.progress.title">Tiến độ của bạn</h4>
+            <p class="hint" style="margin-bottom:12px;" data-i18n="profile.progress.hint">Chuỗi ngày, cấp độ và mục tiêu hằng ngày theo streak.</p>
+            <div class="profile-card-actions">
+              <button class="btn btn-secondary" data-view="review" data-i18n="profile.progress.goReview">Đến Ôn tập</button>
+              <button class="btn btn-secondary" data-view="achievements" data-i18n="profile.progress.viewBadges">Xem Huy hiệu</button>
+            </div>
+            <ul class="profile-links">
+              <li><button class="btn-link" data-view="review" data-i18n="profile.progress.linkReview">Từ cần ôn tập</button><span class="hint" data-i18n="profile.progress.linkReviewHint">Từ yếu trên mọi bộ từ</span></li>
+              <li><button class="btn-link" data-view="achievements" data-i18n="profile.progress.linkAchievements">Cột mốc & Huy hiệu</button><span class="hint" data-i18n="profile.progress.linkAchievementsHint">Chuỗi ngày và bộ sưu tập</span></li>
+            </ul>
+          </section>
+          <section class="profile-card">
+            <h4 data-i18n="profile.prefs.title">Tùy chọn</h4>
+            <p class="hint" style="margin-bottom:12px;" data-i18n="profile.prefs.hint">Âm thanh, giọng đọc và dữ liệu đã lưu.</p>
+            <button class="btn btn-secondary" data-view="settings" data-i18n="profile.prefs.openSettings">Mở Cài đặt</button>
+          </section>
+        </div>
+      </section>
+
+      <!-- ======== VIEW: GAMEPLAY ======== -->
+      <section id="view-gameplay" class="view-panel">
+        <div class="play-shell">
+          <header class="play-bar">
+            <button class="btn btn-ghost btn-sm" id="btn-exit-game">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+              <span data-i18n="gameplay.leave">Rời khỏi</span>
+            </button>
+            <div class="play-title">
+              <span class="play-kicker" id="current-game-diff">NORMAL</span>
+              <h3 id="current-game-title">Multiple Choice</h3>
+            </div>
+            <div class="play-hud">
+              <div class="hud-chip" id="timer-pill" style="display:none;"><span class="hud-label" data-i18n="gameplay.time">Thời gian</span><strong id="game-timer">--</strong></div>
+              <div class="hud-chip" id="lives-pill" style="display:none;"><span class="hud-label" data-i18n="gameplay.lives">Mạng</span><span class="hud-lives" id="game-lives"></span></div>
+              <div class="hud-chip" id="combo-pill"><span class="hud-label" data-i18n="gameplay.combo">Chuỗi</span><strong id="game-combo">0x</strong></div>
+              <div class="hud-chip hud-score"><span class="hud-label" data-i18n="gameplay.score">Điểm</span><strong id="game-score">0</strong></div>
+            </div>
+          </header>
+          <div class="game-lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn game-lang-btn" data-lang="vi" aria-pressed="true" aria-label="Tiếng Việt">🇻🇳 VI</button>
+            <button type="button" class="lang-btn game-lang-btn" data-lang="en" aria-pressed="false" aria-label="English">🇬🇧 EN</button>
+          </div>
+
+          <div class="play-progress" id="game-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="play-track"><div class="play-fill" id="game-progress-fill" style="width:0%"></div></div>
+            <span class="play-count" id="game-progress-label">0 / 0</span>
+          </div>
+
+          <div class="play-stage" id="game-stage"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ RESULTS MODAL ============ -->
+  <div class="modal-backdrop" id="results-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="results-title">
+    <div class="modal-box results-box">
+      <span class="modal-stamp" data-i18n="results.stamp">Hoàn thành vòng chơi</span>
+      <h2 id="results-title">Làm tốt lắm!</h2>
+      <p class="muted" id="results-subtext">Mỗi lần luyện ngắn đều giúp trí nhớ bền hơn.</p>
+      <p class="levelup-note" id="res-levelup" style="display:none;">Lên cấp! Bạn đã đạt cấp độ mới.</p>
+
+      <div class="results-stats">
+        <div class="result-stat"><span data-i18n="results.stats.score">Điểm</span><strong id="res-score">0</strong></div>
+        <div class="result-stat"><span data-i18n="results.stats.accuracy">Độ chính xác</span><strong id="res-accuracy">0%</strong></div>
+        <div class="result-stat"><span data-i18n="results.stats.correct">Đúng</span><strong id="res-correct">0 / 0</strong></div>
+        <div class="result-stat result-xp"><span data-i18n="results.stats.xp">XP nhận được</span><strong id="res-xp">+0 XP</strong></div>
+      </div>
+
+      <div class="results-review">
+        <h4 data-i18n="results.wordsToReview">Từ cần ôn lại</h4>
+        <div class="chip-list" id="res-weak-tags"></div>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn btn-primary btn-lg" id="btn-res-play-again" data-i18n="results.actions.playAgain">Chơi lại</button>
+        <button class="btn btn-secondary btn-lg" id="btn-res-practice-weak" data-i18n="results.actions.practiceWeak">Luyện từ khó</button>
+        <button class="btn-link" id="btn-res-choose-game" data-i18n="results.actions.chooseGame">Chọn trò khác</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ NEW DECK MODAL ============ -->
+  <div class="modal-backdrop" id="modal-deck" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="deck-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="deck-modal-title" data-i18n="decks.modal.title">Tạo bộ từ mới</h3>
+        <button class="icon-btn" id="btn-close-modal" aria-label="Close">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="form-stack">
+        <div class="form-group">
+          <label for="deck-form-name" data-i18n="decks.modal.field.title">Tên bộ từ</label>
+          <input type="text" id="deck-form-name" class="field-input" data-i18n-placeholder="decks.modal.field.titlePlaceholder" placeholder="VD: Du lịch & Giao thông">
+        </div>
+        <div class="form-group">
+          <label for="deck-form-level" data-i18n="decks.modal.field.level">Trình độ</label>
+          <select id="deck-form-level" class="field-select">
+            <option value="A1">A1 - Beginner</option>
+            <option value="A2" selected>A2 - Elementary</option>
+            <option value="B1">B1 - Intermediate</option>
+            <option value="B2">B2 - Upper Intermediate</option>
+            <option value="C1">C1 - Advanced</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="deck-form-desc" data-i18n="decks.modal.field.desc">Mô tả</label>
+          <input type="text" id="deck-form-desc" class="field-input" data-i18n-placeholder="decks.modal.field.descPlaceholder" placeholder="Từ vựng cho việc di chuyển hằng ngày và sân bay">
+        </div>
+        <div class="form-group">
+          <label for="deck-form-json" data-i18n="decks.modal.field.json">Mảng JSON từ vựng (tùy chọn)</label>
+          <textarea id="deck-form-json" class="field-textarea" rows="4" placeholder='[{"word": "ticket", "meaning": "vé", "phonetic": "/ˈtɪkɪt/", "type": "noun"}]'></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-cancel-modal" data-i18n="decks.modal.actions.cancel">Hủy</button>
+        <button class="btn btn-primary" id="btn-save-deck" data-i18n="decks.modal.actions.save">Lưu bộ từ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CONFIRM MODAL ============ -->
+  <div class="modal-backdrop" id="modal-confirm" style="display:none;" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box modal-sm">
+      <h3 id="confirm-title">Bạn có chắc không?</h3>
+      <p class="muted" id="confirm-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-confirm-cancel" data-i18n="dialog.confirm.cancel">Hủy</button>
+        <button class="btn btn-primary" id="btn-confirm-ok" data-i18n="dialog.confirm.ok">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Core modules -->
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/business-course.js"></script>
+  <script src="js/microeconomics-course.js"></script>
+  <script src="js/management-course.js"></script>
+  <script src="js/dev/package-manager.js"></script>
+  <script src="js/dev/package-asset-store.js"></script>
+  <script src="js/runtime-asset-resolver.js"></script>
+  <script src="js/runtime-question-media.js"></script>
+  <script src="js/published-overlay.js"></script>
+  <script src="js/vocabulary.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/game-engine.js"></script>
+  <script src="js/retry.js"></script>
+
+  <!-- Mini game plugins -->
+  <script src="js/games/multiple-choice.js"></script>
+  <script src="js/games/word-match.js"></script>
+  <script src="js/games/typing.js"></script>
+  <script src="js/games/spelling.js"></script>
+  <script src="js/games/unscramble.js"></script>
+  <script src="js/games/true-false.js"></script>
+  <script src="js/games/flashcard.js"></script>
+  <script src="js/games/speed-quiz.js"></script>
+  <script src="js/games/memory.js"></script>
+  <script src="js/games/survival.js"></script>
+  <script src="js/business-vocabulary-lab-data.js"></script>
+  <script src="js/games/business-vocabulary-lab.js"></script>
+
+  <!-- Orchestrator -->
+  <script src="js/app.js"></script>
+  <script src="js/world.js"></script>
+</body>
+</html>
